@@ -5,7 +5,7 @@
 -- Semiestructurado → columna JSONB `metricas` con el metricas.json completo de
 --                    la cámara, consultable por cualquiera de sus claves.
 -- No estructurado  → la imagen diagnóstica vive en MinIO/S3; la tabla guarda
---                    solo su referencia (uri_evidencia). Ver 08_*.md.
+--                    solo su referencia (uri_evidencia).
 -- =============================================================================
 
 -- 1. Expediente de lote: todas sus inspecciones con la tolerancia que regía
@@ -19,12 +19,14 @@ WHERE l.codigo = 'L-SQL-001'
 ORDER BY i.fecha_hora, i.id;
 
 -- 2. Tasa de aprobación por receta en los últimos 30 días.
---    Sin receta y no concluyentes no entran en el cálculo.
+--    Sin receta y no concluyentes no entran en el cálculo. La desviación se mide
+--    sobre el plato circular: 355° está a 5° del 0°, no a 355°.
 SELECT r.nombre,
        COUNT(*) FILTER (WHERE i.estado IN ('APROBADO', 'RECHAZADO'))                    AS computables,
        ROUND(100.0 * COUNT(*) FILTER (WHERE i.estado = 'APROBADO')
              / NULLIF(COUNT(*) FILTER (WHERE i.estado IN ('APROBADO', 'RECHAZADO')), 0), 1) AS tasa_aprobacion,
-       ROUND(AVG(ABS(i.angulo_salida - (i.limite_min_aplicado + i.limite_max_aplicado) / 2))
+       ROUND(AVG(LEAST(ABS(i.angulo_salida - (i.limite_min_aplicado + i.limite_max_aplicado) / 2),
+                       360 - ABS(i.angulo_salida - (i.limite_min_aplicado + i.limite_max_aplicado) / 2)))
              FILTER (WHERE i.estado IN ('APROBADO', 'RECHAZADO')), 2)                     AS desviacion_media
 FROM inspeccion i
 JOIN batch b  ON b.id = i.batch_id
