@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
+.env
+almacen_privado/
+staticfiles/
+coverage.xml
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
