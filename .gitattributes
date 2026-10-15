@@ -1,0 +1,9 @@
+# Saltos de línea LF en el repositorio, aunque el equipo trabaje en Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.ico binary
+# Los scripts de Windows necesitan CRLF.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
