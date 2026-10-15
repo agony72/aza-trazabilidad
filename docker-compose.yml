@@ -1,0 +1,106 @@
+# Despliegue completo en un servidor con Docker.
+#   1. cp .env.example .env   y completar las claves
+#   2. docker compose up -d --build
+#   3. docker compose exec backend python manage.py createsuperuser
+#
+# Servicios: PostgreSQL (datos estructurados y JSONB), MinIO (evidencia visual),
+# Django + Gunicorn (API), Caddy (HTTPS + frontend) y la tarea nocturna de retención.
+
+name: aza-trazabilidad
+
+x-backend-entorno: &backend-entorno
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Defina DJANGO_SECRET_KEY en .env}
+  DJANGO_ALLOWED_HOSTS: ${DOMINIO:-localhost},backend
+  DJANGO_CSRF_TRUSTED_ORIGINS: https://${DOMINIO:-localhost}
+  PROXIES_CONFIABLES: "1"
+  DB_MOTOR: postgresql
+  DB_HOST: postgres
+  DB_NOMBRE: aza_trazabilidad
+  DB_USUARIO: aza_app
+  DB_CLAVE: ${DB_CLAVE:?Defina DB_CLAVE en .env}
+  DB_SSLMODE: disable  # tráfico interno de la red de contenedores
+  ALMACEN_EVIDENCIA: s3
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_BUCKET_EVIDENCIA: aza-evidencia
+  S3_ACCESS_KEY: ${MINIO_USUARIO:?Defina MINIO_USUARIO en .env}
+  S3_SECRET_KEY: ${MINIO_CLAVE:?Defina MINIO_CLAVE en .env}
+  RETENCION_EVIDENCIA_DIAS: ${RETENCION_EVIDENCIA_DIAS:-90}
+  RETENCION_IDENTIDAD_OPERADOR_DIAS: ${RETENCION_IDENTIDAD_OPERADOR_DIAS:-365}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aza_trazabilidad
+      POSTGRES_USER: aza_app
+      POSTGRES_PASSWORD: ${DB_CLAVE}
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aza_app -d aza_trazabilidad"]
+      interval: 10s
+      retries: 5
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USUARIO}
+      MINIO_ROOT_PASSWORD: ${MINIO_CLAVE}
+    volumes:
+      - datos_minio:/data
+
+  minio-inicio:
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on: [minio]
+    entrypoint: >
+      sh -c "until mc alias set local http://minio:9000 $${MINIO_USUARIO} $${MINIO_CLAVE}; do sleep 2; done;
+             mc mb --ignore-existing local/aza-evidencia && mc anonymous set none local/aza-evidencia"
+    environment:
+      MINIO_USUARIO: ${MINIO_USUARIO}
+      MINIO_CLAVE: ${MINIO_CLAVE}
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-inicio:
+        condition: service_completed_successfully
+    environment: *backend-entorno
+    volumes:
+      - estaticos:/app/staticfiles
+
+  # Tarea nocturna: aplica las políticas de retención.
+  retencion:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [backend]
+    environment: *backend-entorno
+    command: sh -c "while true; do python manage.py aplicar_retencion; sleep 86400; done"
+    # Usa la misma imagen que el backend, pero no atiende HTTP: la sonda no aplica.
+    healthcheck:
+      disable: true
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      DOMINIO: ${DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - estaticos:/srv/estaticos:ro
+      - datos_caddy:/data
+
+volumes:
+  datos_postgres:
+  datos_minio:
+  datos_caddy:
+  estaticos:
