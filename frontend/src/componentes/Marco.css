@@ -1,0 +1,269 @@
+.marco {
+  display: grid;
+  grid-template-columns: var(--ancho-lateral) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.marco--sin-lateral {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Lateral ---------- */
+.lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--e-3) var(--e-4);
+  background: var(--superficie);
+  border-right: 1px solid var(--borde);
+  overflow-y: auto;
+}
+
+.lateral__marca,
+.superior__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  height: var(--alto-superior);
+  padding: 0 var(--e-2);
+  font-weight: var(--p-fuerte);
+  font-size: var(--t-14);
+}
+
+.lateral .lateral__cerrar {
+  display: none;
+  margin-left: auto;
+}
+
+.lateral__grupo {
+  margin-top: var(--e-4);
+}
+
+.lateral__titulo {
+  padding: 0 var(--e-3) var(--e-2);
+  font-size: var(--t-12);
+  color: var(--texto-3);
+}
+
+.lateral ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lateral__enlace {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  height: 34px;
+  padding: 0 var(--e-3);
+  border-radius: var(--radio-s);
+  color: var(--texto-2);
+  font-size: var(--t-13);
+  font-weight: var(--p-medio);
+  text-decoration: none;
+}
+
+.lateral__enlace:hover {
+  color: var(--texto);
+  background: var(--superficie-2);
+  text-decoration: none;
+}
+
+.lateral__enlace.active {
+  color: var(--texto);
+}
+
+.lateral__enlace > svg,
+.lateral__enlace > span:not(.lateral__activo) {
+  position: relative;
+  z-index: 1;
+}
+
+.lateral__activo {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-s);
+  background: var(--superficie-3);
+}
+
+.lateral__pie {
+  margin-top: auto;
+  padding: var(--e-4) var(--e-3) 0;
+  font-size: var(--t-12);
+  color: var(--texto-3);
+}
+
+/* ---------- Principal ---------- */
+.marco__principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.superior {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  height: var(--alto-superior);
+  padding: 0 var(--e-6);
+  background: color-mix(in srgb, var(--fondo) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--borde);
+}
+
+.superior .superior__menu {
+  display: none;
+}
+
+.superior__marca {
+  padding: 0;
+  margin-right: var(--e-3);
+}
+
+.superior__titulo {
+  font-size: var(--t-14);
+  font-weight: var(--p-medio);
+  color: var(--texto-2);
+}
+
+.superior__derecha {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.superior__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  height: 30px;
+  padding: 0 var(--e-3);
+  border-radius: var(--radio-total);
+  border: 1px solid var(--borde);
+  font-size: var(--t-12);
+  color: var(--texto-2);
+  margin-right: var(--e-2);
+}
+
+.superior__cola {
+  padding-left: var(--e-2);
+  border-left: 1px solid var(--borde);
+}
+
+.superior__usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  height: 36px;
+  padding: 0 var(--e-3) 0 4px;
+  border: 0;
+  border-radius: var(--radio-total);
+  background: transparent;
+  color: var(--texto);
+  font-size: var(--t-13);
+  cursor: pointer;
+}
+
+.superior__usuario:hover {
+  background: var(--superficie-2);
+}
+
+.superior__avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--superficie-3);
+  color: var(--texto-2);
+  font-size: var(--t-12);
+  font-weight: var(--p-fuerte);
+}
+
+.contenido {
+  flex: 1;
+  padding: var(--e-6);
+  outline: none;
+  min-width: 0;
+}
+
+.marco__velo {
+  display: none;
+}
+
+/* ---------- Tablet y teléfono ---------- */
+@media (max-width: 1023px) {
+  .marco {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lateral {
+    position: fixed;
+    left: 0;
+    z-index: 50;
+    width: min(280px, 86vw);
+    transform: translateX(-100%);
+    transition: transform var(--medio) var(--curva);
+  }
+
+  .marco[data-menu-abierto="true"] .lateral {
+    transform: translateX(0);
+  }
+
+  .marco[data-menu-abierto="true"] .marco__velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--velo);
+  }
+
+  .lateral .lateral__cerrar,
+  .superior .superior__menu {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .superior {
+    padding: 0 var(--e-3);
+  }
+
+  .superior__nombre,
+  .superior__estado > span:not(.punto),
+  .superior__marca span {
+    display: none;
+  }
+
+  .superior__estado {
+    padding: 0 var(--e-2);
+    margin-right: 0;
+  }
+
+  .contenido {
+    padding: var(--e-4);
+  }
+}
+
+@media print {
+  .lateral,
+  .superior,
+  .marco__velo {
+    display: none !important;
+  }
+
+  .marco {
+    display: block;
+  }
+}

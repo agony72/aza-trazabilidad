@@ -1,0 +1,56 @@
+.ingreso {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--e-6) var(--e-4);
+  background: var(--fondo);
+}
+
+.ingreso__tarjeta {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-6);
+  padding: var(--e-8);
+  border-radius: var(--radio-l);
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+}
+
+.ingreso__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.ingreso__marca h1 {
+  font-size: var(--t-16);
+}
+
+.ingreso__marca p {
+  font-size: var(--t-13);
+  color: var(--texto-3);
+}
+
+.ingreso__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+}
+
+.ingreso__boton {
+  width: 100%;
+  height: 40px;
+  margin-top: var(--e-2);
+}
+
+.ingreso__pie {
+  font-size: var(--t-12);
+  color: var(--texto-3);
+}
+
+@media (max-width: 480px) {
+  .ingreso__tarjeta {
+    padding: var(--e-6) var(--e-5);
+  }
+}
