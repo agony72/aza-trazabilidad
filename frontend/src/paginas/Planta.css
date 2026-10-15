@@ -1,0 +1,134 @@
+.planta {
+  max-width: 1080px;
+}
+
+/* Contexto de producción en una línea */
+.planta__contexto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3) var(--e-8);
+  margin: 0;
+}
+
+.planta__contexto dt {
+  font-size: var(--t-12);
+  color: var(--texto-3);
+}
+
+.planta__contexto dd {
+  margin: 2px 0 0;
+  font-size: var(--t-14);
+  font-weight: var(--p-medio);
+}
+
+/* Alerta de rechazos consecutivos */
+.planta__alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+  border-radius: var(--radio-l);
+  background: var(--mal-suave);
+  color: var(--texto-2);
+  font-size: var(--t-14);
+  overflow: hidden;
+}
+
+.planta__alerta svg {
+  flex: none;
+  color: var(--mal);
+  margin-top: 1px;
+}
+
+.planta__alerta strong {
+  color: var(--mal);
+  font-weight: var(--p-fuerte);
+}
+
+/* Lectura principal */
+.planta__vigente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: center;
+  gap: var(--e-8);
+  padding: var(--e-6) var(--e-8);
+}
+
+.planta__lectura {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+
+.planta__etiqueta {
+  font-size: var(--t-13);
+  color: var(--texto-2);
+}
+
+.planta__etiqueta span {
+  color: var(--texto-3);
+  margin-left: var(--e-2);
+}
+
+.planta__angulo {
+  font-size: var(--t-48);
+  font-weight: var(--p-fuerte);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.planta__angulo span {
+  color: var(--texto-3);
+  font-weight: var(--p-medio);
+}
+
+.planta__explicacion {
+  font-size: var(--t-14);
+  color: var(--texto-2);
+}
+
+.planta__datos {
+  display: flex;
+  gap: var(--e-8);
+  margin: var(--e-2) 0 var(--e-2);
+}
+
+.planta__datos dt {
+  font-size: var(--t-12);
+  color: var(--texto-3);
+}
+
+.planta__datos dd {
+  margin: 2px 0 0;
+  font-size: var(--t-16);
+  font-weight: var(--p-medio);
+}
+
+.planta__dial {
+  display: flex;
+  justify-content: center;
+}
+
+.dial {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .planta__vigente {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--e-5);
+  }
+
+  .planta__dial {
+    order: -1;
+  }
+
+  .dial {
+    max-width: 220px;
+  }
+}

@@ -1,0 +1,6 @@
+# Sin esto, COPY . . pisaría las dependencias de Linux con las de Windows y la compilación fallaría.
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env*

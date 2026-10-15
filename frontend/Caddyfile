@@ -1,0 +1,41 @@
+# Puerta de entrada única (vista física del modelo 4+1).
+# - Certificado HTTPS automático para {$DOMINIO}.
+# - Frontend y API en el mismo origen: sin CORS y con cookies SameSite.
+# - Cabeceras de seguridad para toda respuesta.
+{$DOMINIO:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		Cross-Origin-Opener-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		-Server
+	}
+
+	# API, administración técnica y archivos estáticos de Django.
+	@django path /api/* /gestion-tecnica/*
+	handle @django {
+		reverse_proxy backend:8000 {
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle_path /static/* {
+		root * /srv/estaticos
+		file_server
+	}
+
+	# Aplicación de una página: toda ruta desconocida devuelve index.html.
+	handle {
+		root * /srv/app
+		try_files {path} /index.html
+		file_server
+		@recursos path /assets/*
+		header @recursos Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-store"
+	}
+}
