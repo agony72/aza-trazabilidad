@@ -52,9 +52,10 @@ CODIGOS_CONFIGURACION = {"lote_no_registrado", "lote_cerrado", "receta_no_corres
 
 def hora_local(momento: datetime | None = None) -> datetime:
     """
-    Hora con el huso del equipo. Usa la zona horaria de Windows, que aplica el
-    cambio entre horario de invierno (UTC-4) y de verano (UTC-3) de Chile; un
-    desfase fijo dejaría todas las horas corridas en una hora la mitad del año.
+    Hora con el huso del equipo. Usa la zona horaria del sistema operativo (el PC de
+    la planta usa Linux), que aplica el cambio entre horario de invierno (UTC-4) y de
+    verano (UTC-3) de Chile; un desfase fijo correría las horas en una hora la mitad
+    del año.
     """
     return (momento or datetime.now()).astimezone()
 

@@ -48,7 +48,8 @@ Hay otros detalles de ese archivo que tuvimos que considerar:
 - Trae la ruta completa de la imagen en el PC de la planta; el agente solo envía el
   nombre del archivo.
 - El nombre de la carpeta tiene la hora local del PC, así que el agente usa la zona
-  horaria de Windows, que considera el cambio de horario de verano e invierno.
+  horaria del sistema operativo, que considera el cambio de horario de verano e
+  invierno. El PC de la planta usa Linux (las rutas de APP-AZA están en `/home/aza/`).
 
 ## Lo que encontramos y que coincide con nuestro diagnóstico
 
