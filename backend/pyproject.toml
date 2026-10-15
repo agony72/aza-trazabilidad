@@ -1,0 +1,54 @@
+[project]
+name = "aza-trazabilidad-backend"
+version = "0.2.0"
+description = "Backend del Sistema Web de Monitoreo y Trazabilidad — Aceros AZA / Robotic Systems Chile"
+requires-python = ">=3.12"
+
+# Convención de estilo verificada por análisis estático.
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["**/migrations/0001_initial.py", "**/migrations/0002_initial.py", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # orden de imports
+    "B",        # bugbear: errores frecuentes
+    "UP",       # sintaxis moderna
+    "S",        # bandit: reglas de seguridad
+    "DJ",       # buenas prácticas de Django
+    "SIM",      # simplificaciones
+    "C4",       # comprensiones
+]
+ignore = [
+    "DJ001",    # CharField null=True en uri_evidencia es deliberado: NULL distingue «sin evidencia» en el trigger
+    "DJ008",    # no todos los modelos necesitan __str__ distinto
+    "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S311"]
+"**/management/commands/poblar_demo.py" = ["S105", "S106"]
+"**/simulacion.py" = ["S311"]         # el azar del simulador no es criptográfico, y no necesita serlo
+"pruebas_carga/*.py" = ["S311", "S105"]
+"config/settings/*.py" = ["F403", "F405", "E402"]
+"**/migrations/*.py" = ["S608"]  # SQL de triggers sin entrada del usuario
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers -m 'not rendimiento'"
+markers = [
+    "rendimiento: pruebas de tiempo de respuesta sobre volumen (lentas)",
+]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/tests/*", "*/management/commands/poblar_demo.py"]
+branch = true
+
+[tool.coverage.report]
+show_missing = false
+skip_covered = true
