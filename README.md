@@ -1,0 +1,191 @@
+# AZA Trazabilidad
+
+Sistema web para monitorear la salida del alambrón en Aceros AZA. En cada batch, la
+cámara de la planta mide el ángulo de salida del rollo. El sistema recibe esa medición,
+la compara con la tolerancia de la receta que se está produciendo y guarda el
+resultado de forma que no se pueda modificar después. Así, para cualquier lote, se
+puede saber cómo salió cada batch y con qué criterio se evaluó.
+
+Equipo: Mauricio Contreras, Daniel del Real y Matías Sáenz.
+
+> Todos los datos que trae el prototipo son simulados. No son mediciones reales de
+> Aceros AZA.
+
+## Qué puede hacer cada perfil
+
+| Perfil | Qué ve y qué hace |
+|--------|-------------------|
+| Operador | Una sola pantalla, la de planta: el ángulo del último batch, si fue aprobado o rechazado y por qué, un dial, la tendencia de los últimos 20 batches y un aviso si hay rechazos seguidos. Puede dejar observaciones. |
+| Supervisor | Puede consultar todo: el resumen del día, la semana o el mes, el histórico con filtros, el detalle de cada inspección, el expediente de un lote, la bitácora, las recetas y los lotes. Atiende las alarmas y exporta a CSV. |
+| Administrador | Lo mismo que el supervisor, y además configura: usuarios, recetas, lotes, alarmas y los equipos de la planta. |
+
+## Cómo iniciarlo
+
+Hace falta tener instalado:
+
+- Python 3.11 o superior (<https://www.python.org>, marcando «Add python.exe to PATH»).
+- Node.js 20.19 o superior (<https://nodejs.org>, versión LTS).
+
+PostgreSQL es opcional. Sin él, el prototipo usa SQLite y funciona igual para probarlo.
+
+Después:
+
+1. Descargar el proyecto (`git clone` o el ZIP desde GitHub).
+2. Hacer doble clic en `iniciar.bat`.
+
+La primera vez instala todo lo necesario y carga datos de demostración, así que se
+demora unos minutos. Las siguientes veces parte en segundos. Se abren tres ventanas
+(backend, frontend y planta simulada) y el navegador en <http://localhost:5173>.
+Para detener el prototipo basta con cerrar esas ventanas.
+
+Cuentas de prueba (solo existen en la demo):
+
+| Usuario | Perfil | Clave |
+|---------|--------|-------|
+| `admin.aza` | Administrador | `AzaDemo-Admin#2026` |
+| `supervisor.aza` | Supervisor | `AzaDemo-Superv#2026` |
+| `operador.aza` | Operador | `AzaDemo-Operador#2026` |
+
+`iniciar.bat` acepta algunas opciones si se ejecuta desde una terminal en la carpeta
+del proyecto:
+
+```powershell
+.\iniciar.bat -Reiniciar
+.\iniciar.bat -SinPlanta
+```
+
+`-Reiniciar` borra los datos y vuelve a cargar la demo desde cero. `-SinPlanta` no
+inicia la planta simulada.
+
+### Usar PostgreSQL
+
+Para probar con el mismo motor que se usaría en la empresa:
+
+1. Con PostgreSQL instalado, crear el usuario y la base desde `psql`:
+
+   ```sql
+   CREATE ROLE aza_app LOGIN CREATEDB PASSWORD 'una-clave-larga';
+   CREATE DATABASE aza_trazabilidad OWNER aza_app;
+   ```
+
+2. En `backend/.env` cambiar `DB_MOTOR=sqlite` por `DB_MOTOR=postgresql` y completar
+   el resto de los datos de conexión (están de ejemplo en ese mismo archivo).
+3. Volver a ejecutar `iniciar.bat`. Crea las tablas y carga la demo sola.
+
+Los datos se pueden mirar con HeidiSQL o pgAdmin. Los scripts SQL equivalentes, por
+si se quieren correr a mano, están en `base_de_datos/postgresql/`.
+
+## Cómo está organizado
+
+| Carpeta | Qué contiene |
+|---------|--------------|
+| `frontend/` | Lo que se ve en el navegador, hecho en React. |
+| `backend/` | La API en Django: recibe los datos de la planta, aplica las reglas y guarda en la base de datos. |
+| `agente_planta/` | Programa pequeño que va en el PC de la planta, al lado de la cámara. Toma cada resultado y lo envía al servidor. Si se corta internet, los guarda y los manda después. |
+| `base_de_datos/postgresql/` | Scripts SQL separados: tablas, llaves, índices, triggers, datos de prueba y consultas. |
+| `docs/` | Decisiones del proyecto, seguridad, guía de estilos, análisis del sistema de la cámara y planificación. |
+
+El backend está dividido en módulos, uno por tema:
+
+| Módulo | De qué se encarga |
+|--------|-------------------|
+| `core` | Lo común: permisos por perfil, registros que no se pueden modificar, formato de errores. |
+| `cuentas` | Usuarios, roles, inicio de sesión, bloqueo por intentos fallidos y política de claves. |
+| `recetas` | Recetas y sus versiones de tolerancia. |
+| `produccion` | Lotes y batches. |
+| `captura` | Los equipos de planta y sus claves de acceso. |
+| `inspecciones` | Recepción de resultados, veredicto, histórico, imágenes y retención. |
+| `calidad` | Observaciones y expediente de lote. |
+| `alarmas` | Reglas de alarma y eventos. |
+| `monitoreo` | Pantalla de planta e indicadores. |
+| `auditoria` | Bitácora de acciones. |
+
+Dentro de cada módulo, `models.py` define los datos, `servicios.py` tiene las reglas de
+negocio, `serializers.py` valida lo que llega y `vistas.py` atiende las rutas de la API.
+La regla que decide si un batch se aprueba está en `inspecciones/dominio.py`.
+
+## Conectar con la planta real
+
+En la demo, la «planta» es un simulador. En la empresa, el agente lee directamente las
+carpetas que el sistema actual de la cámara (APP-AZA) ya escribe por cada batch, sin
+tener que modificarlo:
+
+1. En **Configuración → Equipos de captura** se genera la clave del PC de la planta y se
+   copia en `agente_planta/.env`, junto con la dirección `https://` del servidor.
+2. En el PC de la planta se ejecuta
+   `python agente.py vigilar --carpeta <carpeta de resultados de APP-AZA>`.
+   La primera vez solo toma lo que se capture desde ese momento; con `--desde AAAA-MM-DD`
+   carga también lo anterior.
+3. Se deja programado para que arranque junto con el equipo.
+
+Si la cámara no logra medir un batch, igual se registra como «no concluyente», así que
+ningún batch se pierde. Si el servidor rechaza resultados porque el lote estaba mal
+configurado, el agente los guarda aparte y se recuperan con
+`python agente.py reencolar --lote CODIGO`.
+
+## Pruebas
+
+Desde `backend`:
+
+```powershell
+.venv\Scripts\python -m pytest --cov
+```
+
+Desde `frontend`:
+
+```powershell
+npm test
+```
+
+| Qué se probó | Resultado |
+|--------------|-----------|
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 176 aprobadas sobre PostgreSQL 18, 81 % del código cubierto |
+| Prueba de volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | El 95 % de las consultas respondió en 44 ms o menos (la meta era 2 s). Se midió con SQLite; falta repetirla con PostgreSQL |
+| Pruebas del frontend | 21 aprobadas. Cubren formatos, claves, el cliente de la API, la explicación del veredicto y el inicio de sesión. Faltan pruebas de las demás pantallas |
+| Prueba de carga con Locust (`pruebas_carga/locustfile.py`, leer primero las notas del archivo) | Se probó el script con 12 usuarios durante 30 s, sin errores, en el servidor de desarrollo. Falta la prueba formal en el servidor de producción |
+| Revisión de estilo y seguridad del código (`ruff check apps config`, `npm run lint`) | Sin observaciones |
+| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna |
+| Revisión con SonarQube (`sonar-project.properties`) | Pendiente |
+
+La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el prototipo
+corriendo. Incluye la ruta que usa la planta para enviar los resultados.
+
+## Instalación en un servidor con Docker
+
+> Pendiente de probar: la configuración está escrita, pero todavía no se ha ejecutado.
+
+Para dejar el sistema en un servidor de la empresa está `docker-compose.yml`, que levanta
+todo junto: PostgreSQL, MinIO para las imágenes, el backend con Gunicorn, la tarea
+diaria de retención y Caddy, que se encarga del certificado HTTPS. Los pasos serían copiar
+`.env.example` como `.env`, completar las claves y ejecutar
+`docker compose up -d --build`. Esta forma de instalar no carga datos de demostración.
+
+## Cómo trabajamos
+
+Usamos Crystal Clear. En el repositorio eso se traduce en:
+
+- `main` siempre tiene que funcionar. Cada tarea se hace en una rama propia (por ejemplo
+  `feat/exportar-expediente-pdf` o `fix/filtro-turno`) y entra a `main` con un pull
+  request que revisa otro integrante.
+- Una tarea está terminada cuando la revisó otro integrante, las pruebas pasan y cumple
+  los criterios de aceptación de su historia de usuario.
+- Los mensajes de commit van en español y en imperativo, por ejemplo
+  `Agrega exportación del expediente`.
+
+Responsables por módulo (también están en `.github/CODEOWNERS`, así GitHub pide la
+revisión de la persona que corresponde):
+
+| Integrante | Módulos |
+|------------|---------|
+| Mauricio Contreras | `inspecciones`, `monitoreo`, `agente_planta`, instalación |
+| Daniel del Real | `cuentas`, `recetas`, `alarmas`, `calidad`, seguridad |
+| Matías Sáenz | `produccion`, `auditoria`, frontend, pruebas |
+
+## Supuestos
+
+Estos valores no son datos de Aceros AZA. Los definimos nosotros para poder armar el
+prototipo y hay que confirmarlos con la empresa: turnos de 8 horas desde las 07:00, las
+tolerancias de las recetas, cuánto tiempo se guardan las imágenes (90 días) y la
+identidad del operador (365 días), y que el lote y el operador en curso se configuren
+en el agente de la planta. La mayoría se cambia en `backend/config/settings/base.py`;
+los umbrales de las alarmas se cambian desde **Configuración → Alarmas**.
