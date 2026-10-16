@@ -1,9 +1,10 @@
+from csp.decorators import csp_update
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.urls import include, path, re_path
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitView
 
 # Todas las rutas de la API llevan la versión en la ruta.
 API = [
@@ -25,7 +26,9 @@ def salud(request):
 
 
 esquema = SpectacularAPIView.as_view()
-documentacion = SpectacularSwaggerView.as_view(url_name="esquema")
+# Swagger UI en su versión "split": su script se sirve como archivo aparte y cumple la
+# política de contenido. Solo la hoja de estilos base de la página va en línea.
+documentacion = csp_update({"style-src": ["'unsafe-inline'"]})(SpectacularSwaggerSplitView.as_view(url_name="esquema"))
 if not settings.API_DOCS_PUBLICA:
     esquema = staff_member_required(esquema)
     documentacion = staff_member_required(documentacion)

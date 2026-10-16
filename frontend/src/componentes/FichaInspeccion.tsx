@@ -59,7 +59,7 @@ export function FichaInspeccion({ detalle }: { detalle: DetalleInspeccion }) {
           <div>
             <dt>Confianza de la cámara</dt>
             <dd>
-              Ángulo {d.confianza_angulo || "sin dato"}, salida {d.confianza_salida || "sin dato"}
+              Ángulo: {d.confianza_angulo || "sin dato"}, salida: {d.confianza_salida || "sin dato"}
             </dd>
           </div>
           <div>
