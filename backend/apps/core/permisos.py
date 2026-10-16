@@ -29,6 +29,7 @@ class Capacidad:
     ADMINISTRAR_RECETAS = "administrar_recetas"
     CONSULTAR_LOTES = "consultar_lotes"
     ADMINISTRAR_LOTES = "administrar_lotes"
+    GESTIONAR_LOTE_EN_CURSO = "gestionar_lote_en_curso"  # cambio de orden de producción en planta
     CONFIGURAR_ALARMAS = "configurar_alarmas"
     CONSULTAR_EVENTOS = "consultar_eventos"  # alertas visibles en la pantalla de planta
     ATENDER_ALARMAS = "atender_alarmas"
@@ -50,6 +51,7 @@ MATRIZ: dict[str, frozenset[str]] = {
     Capacidad.ADMINISTRAR_RECETAS: frozenset({ADM}),
     Capacidad.CONSULTAR_LOTES: CONSULTA,
     Capacidad.ADMINISTRAR_LOTES: frozenset({ADM}),
+    Capacidad.GESTIONAR_LOTE_EN_CURSO: TODOS,
     Capacidad.CONFIGURAR_ALARMAS: frozenset({ADM}),
     Capacidad.CONSULTAR_EVENTOS: TODOS,
     Capacidad.ATENDER_ALARMAS: CONSULTA,

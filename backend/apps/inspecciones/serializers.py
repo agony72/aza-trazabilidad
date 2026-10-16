@@ -119,7 +119,9 @@ class IngestaSerializer(serializers.Serializer):
         min_value=0, max_value=2_147_483_647, error_messages=_obligatorio("numero_gatillo")
     )
     fecha_hora = serializers.DateTimeField(error_messages={**_obligatorio("fecha_hora"), "invalid": MSG_SIN_HUSO})
-    codigo_lote = serializers.CharField(max_length=40, error_messages=_obligatorio("codigo_lote"))
+    # Opcional: si la planta no lo informa, el servidor usa el lote que estaba en curso
+    # a la hora de la medición.
+    codigo_lote = serializers.CharField(max_length=40, required=False, allow_blank=True, default="")
     receta = serializers.CharField(max_length=60, required=False, allow_blank=True)
     # La cámara entrega el ángulo con más decimales; se guarda redondeado a centésimas.
     # Es obligatorio enviarlo, pero puede ser nulo: la cámara no logró medir y el

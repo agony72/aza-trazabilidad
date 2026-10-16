@@ -12,6 +12,8 @@ interface Props {
   limiteMin: number | null;
   limiteMax: number | null;
   alto?: number;
+  /** Si se indica, cada punto se puede abrir para ver el detalle de esa inspección. */
+  alSeleccionar?: (id: number) => void;
 }
 
 const M = { arriba: 12, derecha: 48, abajo: 12, izquierda: 40 };
@@ -42,7 +44,7 @@ function Marca({ x, y, estado, r = 4.5 }: { x: number; y: number; estado: Estado
   }
 }
 
-export function Tendencia({ puntos, limiteMin, limiteMax, alto = 200 }: Props) {
+export function Tendencia({ puntos, limiteMin, limiteMax, alto = 200, alSeleccionar }: Props) {
   const [contenedor, ancho] = useAncho<HTMLDivElement>();
   const [activo, setActivo] = useState<number | null>(null);
 
@@ -151,9 +153,13 @@ export function Tendencia({ puntos, limiteMin, limiteMax, alto = 200 }: Props) {
               height={altoUtil}
               fill="transparent"
               tabIndex={0}
+              role={alSeleccionar ? "button" : undefined}
+              style={alSeleccionar ? { cursor: "pointer" } : undefined}
               onMouseEnter={() => setActivo(i)}
               onFocus={() => setActivo(i)}
               onBlur={() => setActivo(null)}
+              onClick={() => alSeleccionar?.(p.id)}
+              onKeyDown={(e) => e.key === "Enter" && alSeleccionar?.(p.id)}
               aria-label={`Gatillo ${p.numero_gatillo}, ${textoAngulo(p)}, ${textoEstado(p.estado)}`}
             />
           </g>

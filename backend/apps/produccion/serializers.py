@@ -38,3 +38,20 @@ class LoteCrearSerializer(serializers.Serializer):
     receta = serializers.PrimaryKeyRelatedField(queryset=Receta.objects.all())
     fecha_inicio = serializers.DateTimeField(required=False)
     observacion = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+
+
+class IniciarLoteSerializer(serializers.Serializer):
+    """Lo que el operador indica al cambiar de orden: la receta y, si quiere, el código."""
+
+    receta = serializers.PrimaryKeyRelatedField(
+        queryset=Receta.objects.all(), error_messages={"required": "Seleccione la receta del lote"}
+    )
+    codigo = serializers.RegexField(
+        r"^[A-Za-z0-9][A-Za-z0-9._-]{1,39}$",
+        max_length=40,
+        required=False,
+        allow_blank=True,
+        default="",
+        error_messages={"invalid": "El código de lote solo admite letras, números, punto, guion y guion bajo."},
+    )
+    observacion = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")

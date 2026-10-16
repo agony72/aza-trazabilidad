@@ -50,7 +50,7 @@ def test_angulo_fuera_de_rango_se_rechaza_con_el_mensaje_literal(ingresar, angul
     assert Inspeccion.objects.count() == 0
 
 
-@pytest.mark.parametrize("campo", ["numero_gatillo", "fecha_hora", "codigo_lote", "angulo_salida"])
+@pytest.mark.parametrize("campo", ["numero_gatillo", "fecha_hora", "angulo_salida"])
 def test_campo_obligatorio_ausente(cliente_planta, payload, campo):
     datos = payload()
     del datos[campo]

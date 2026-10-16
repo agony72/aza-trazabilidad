@@ -292,14 +292,14 @@ class Command(BaseCommand):
             evento.save(update_fields=["atendido", "atendido_por", "atendido_en"])
 
     def _escribir_clave_agente(self, clave):
-        en_curso = Lote.objects.filter(fecha_termino__isnull=True).order_by("-fecha_inicio").first()
         ruta = Path(settings.BASE_DIR).parent / "agente_planta" / ".env"
         if ruta.parent.exists():
             ruta.write_text(
                 "# Generado por poblar_demo. No se versiona (.gitignore).\n"
                 "AZA_API_URL=http://127.0.0.1:8000/api/v1\n"
                 f"AZA_CLAVE_SERVICIO={clave}\n"
-                f"AZA_LOTE={en_curso.codigo if en_curso else ''}\n"
+                "# Sin lote fijo: la planta sigue al lote que se inicia en la pantalla de planta.\n"
+                "AZA_LOTE=\n"
                 "AZA_OPERADOR=operador.aza\n",
                 encoding="utf-8",
             )

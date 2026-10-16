@@ -14,6 +14,23 @@ qué le muestra al operador, y así diseñar el sistema web a partir de lo que y
 | Un aviso grande de APROBADO o RECHAZADO | `ui/components.py`, clase `HMIOverlay` | La etiqueta del resultado y el borde que se ilumina cuando llega un batch nuevo |
 | Un panel con los últimos 20 registros y las líneas de tolerancia | `ui/dashboard.py` | El gráfico de los últimos 20 batches con la franja de tolerancia |
 
+## Qué hace hoy el operador en APP-AZA
+
+Además de lo que muestra, revisamos qué acciones tiene el operador en el menú lateral
+(`ui/app.py`). Cualquier usuario puede usarlas, salvo borrar, que es solo del admin.
+
+| Acción en APP-AZA | Qué hace | Cómo queda en el sistema web |
+|-------------------|----------|------------------------------|
+| Ejecutar / Detener análisis | Enciende y apaga la captura de la cámara | Se queda en APP-AZA: el sistema web no controla la cámara |
+| Ver resultados | Recorre los resultados anteriores con ‹ › | Detalle de cualquier batch del gráfico y lista de resultados del turno |
+| Descargar | Exporta los resultados | Lo hace el supervisor, porque saca datos del sistema |
+| Seleccionar directorio, analizar ráfaga guardada, abrir carpeta | Configuración de la cámara | No aplica |
+| Borrar archivo o carpeta (solo admin) | Elimina ráfagas | No existe: los registros no se borran |
+
+APP-AZA no tiene ninguna acción para indicar el lote: la columna `lote` de su base existe,
+pero nunca se llena. En el sistema web el operador inicia el lote desde la pantalla de
+planta cuando cambia la orden de producción.
+
 ## Cómo mide el ángulo
 
 - El 0° está arriba y el ángulo crece en sentido horario (`_angle_endpoint` calcula
@@ -70,5 +87,6 @@ corta la conexión, los guarda y los manda cuando vuelve. Recuerda qué carpetas
 así que si el PC se reinicia no repite nada, y la primera vez solo toma los batches nuevos
 (con `--desde` se cargan los anteriores).
 
-Mientras la empresa no nos confirme cómo se asigna el lote en planta, el lote en curso se
-configura en el agente (`AZA_LOTE`). Esta pregunta quedó en el cuestionario de validación.
+El agente no necesita saber el lote: el servidor asocia cada resultado al lote que el
+operador tenía en curso a esa hora. Igual queda en el cuestionario de validación quién
+decide hoy el cambio de lote en la planta y cada cuánto ocurre.

@@ -25,6 +25,8 @@ RUTAS = [
     ("/api/v1/inspecciones/exportar/", {SUP, ADM}),
     ("/api/v1/monitoreo/equipos/", {OP, SUP, ADM}),
     ("/api/v1/equipos/", {ADM}),
+    ("/api/v1/monitoreo/turno/", {OP, SUP, ADM}),
+    ("/api/v1/lotes/en-curso/", {OP, SUP, ADM}),
 ]
 
 

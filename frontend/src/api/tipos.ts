@@ -15,6 +15,7 @@ export type Capacidad =
   | "administrar_recetas"
   | "consultar_lotes"
   | "administrar_lotes"
+  | "gestionar_lote_en_curso"
   | "configurar_alarmas"
   | "consultar_eventos"
   | "bitacora_auditoria"
@@ -122,10 +123,20 @@ export interface EstadoEquipo {
   version_agente: string;
 }
 
+export interface LoteEnCurso {
+  id: number;
+  codigo: string;
+  receta: string;
+  receta_id: number;
+  fecha_inicio: string;
+}
+
 export interface Vigente {
   hora_servidor: string;
   receta: string | null;
   lote: string | null;
+  /** Nulo cuando nadie ha iniciado un lote: los resultados de la planta no tienen a qué asociarse. */
+  lote_en_curso: LoteEnCurso | null;
   bandas: { version: number; limite_min: number; limite_max: number } | null;
   ultimo: PuntoTendencia | null;
   tendencia: PuntoTendencia[];
@@ -137,6 +148,17 @@ export interface Vigente {
   umbral_rechazos: number | null;
   eventos_activos: EventoResumen[];
   equipos: EstadoEquipo[];
+}
+
+export interface ResultadosTurno {
+  turno: string;
+  desde: string;
+  total: number;
+  aprobados: number;
+  rechazados: number;
+  no_concluyentes: number;
+  sin_receta: number;
+  resultados: PuntoTendencia[];
 }
 
 export interface Indicadores {

@@ -137,3 +137,22 @@ resultado de una inspección. Las animaciones están solo donde algo cambia.
   seguidos y ya va en la mitad del camino hacia el límite. Si solo oscila cerca del centro
   no avisa, porque eso no anticipa un rechazo.
 - Marcar una alarma como atendida lo pueden hacer el supervisor y el administrador.
+
+## 11. El operador cambia el lote, pero no pausa el registro
+
+Al revisar qué hace el operador en APP-AZA (ver `INGENIERIA_INVERSA.md`) vimos que en
+nuestro sistema solo podía mirar. Lo más importante que le faltaba era indicar el cambio
+de orden de producción: el lote en curso estaba escrito a mano en la configuración del
+agente.
+
+- El operador inicia el lote nuevo desde la pantalla de planta, eligiendo la receta. El
+  lote anterior se cierra en el mismo segundo: la línea tiene un solo lote abierto.
+- El agente ya no necesita saber el lote. El servidor asocia cada resultado al lote que
+  estaba en curso a la hora en que se midió, así que un resultado que llega tarde por un
+  corte de red queda en el lote correcto.
+- El operador puede abrir cualquier batch del gráfico y ver los resultados de su turno,
+  como hacía en APP-AZA con «Ver resultados».
+- **No hay pausa del registro.** Si se pudiera pausar, desaparecerían batches justo cuando
+  algo anda mal. Cuando la línea se detiene la cámara no dispara y no llegan datos.
+  Encender o apagar la captura sigue siendo cosa de APP-AZA: el sistema web no controla
+  la cámara.
