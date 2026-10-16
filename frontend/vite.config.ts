@@ -26,7 +26,8 @@ export default defineConfig({
     css: false,
     coverage: {
       provider: "v8",
-      reporter: ["text-summary", "lcov"],
+      // Rutas del lcov relativas a la raíz del repo, que es donde corre SonarQube.
+      reporter: ["text-summary", ["lcov", { projectRoot: ".." }]],
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/pruebas/**", "src/**/*.test.{ts,tsx}", "src/main.tsx", "src/vite-env.d.ts"],
     },
