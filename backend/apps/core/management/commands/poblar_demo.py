@@ -93,7 +93,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Datos de demostración cargados."))
         self.stdout.write(f"  Inspecciones: {Inspeccion.objects.count()}  ·  Lotes: {Lote.objects.count()}")
         self.stdout.write(f"  Evidencias eliminadas por retención: {resumen.evidencias_eliminadas}")
-        self.stdout.write("  Cuentas de demostración: ver README.md, sección «Cuentas de demostración».")
+        self.stdout.write("  Cuentas de prueba: ver README.md, sección «Cómo iniciarlo».")
 
     @staticmethod
     def _recrear_datos_base():
@@ -221,7 +221,10 @@ class Command(BaseCommand):
             evidencia.guardar_evidencia(inspeccion, self._imagen(inspeccion))
 
     def _historia(self, recetas, ahora, equipo):
-        inicio = ahora - timedelta(days=DIAS_HISTORIA)
+        # Cada lote parte al inicio del turno A (07:00), como en la planta.
+        inicio = timezone.localtime(ahora - timedelta(days=DIAS_HISTORIA)).replace(
+            hour=7, minute=0, second=0, microsecond=0
+        )
         minutos = 24 * 60 / BATCHES_POR_DIA
         dia = 0
         indice = 0

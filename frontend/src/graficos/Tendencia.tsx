@@ -58,15 +58,17 @@ export function Tendencia({ puntos, limiteMin, limiteMax, alto = 200 }: Props) {
   const minimo = Math.min(...valores);
   const maximo = Math.max(...valores);
   const holgura = Math.max(5, (maximo - minimo) * 0.12);
-  const d0 = Math.floor((minimo - holgura) / 5) * 5;
-  const d1 = Math.ceil((maximo + holgura) / 5) * 5;
+  // Marcas del eje en ángulos redondos (múltiplos de 5, 10, 15, 30, 45 o 90), entre tres y cinco.
+  const pasoEje = [5, 10, 15, 30, 45, 90].find((p) => (maximo - minimo + 2 * holgura) / p <= 4) ?? 90;
+  const d0 = Math.floor((minimo - holgura) / pasoEje) * pasoEje;
+  const d1 = Math.ceil((maximo + holgura) / pasoEje) * pasoEje;
 
   const anchoUtil = ancho - M.izquierda - M.derecha;
   const altoUtil = alto - M.arriba - M.abajo;
   const paso = puntos.length > 1 ? anchoUtil / (puntos.length - 1) : 0;
   const x = (i: number) => M.izquierda + (puntos.length > 1 ? i * paso : anchoUtil / 2);
   const y = (v: number) => M.arriba + altoUtil - ((v - d0) / (d1 - d0 || 1)) * altoUtil;
-  const ticks = [0, 0.5, 1].map((f) => d0 + (d1 - d0) * f);
+  const ticks = Array.from({ length: Math.round((d1 - d0) / pasoEje) + 1 }, (_, i) => d0 + i * pasoEje);
   // Un batch sin medición se marca sobre el eje inferior y corta la línea: no se inventa un ángulo.
   const yDe = (p: PuntoTendencia) => (p.angulo_salida === null ? alto - M.abajo : y(valor(p.angulo_salida)));
   const linea = puntos

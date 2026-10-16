@@ -197,7 +197,7 @@ export function Historico() {
                     >
                       <td className="nowrap">{formatearFechaHora(fila.fecha_hora)}</td>
                       <td className="num tenue">{fila.numero_gatillo}</td>
-                      <td>{fila.lote}</td>
+                      <td className="nowrap">{fila.lote}</td>
                       <td className="tenue">{fila.receta}</td>
                       <td className="num">{formatearAngulo(fila.angulo_salida, 1)}</td>
                       <td>

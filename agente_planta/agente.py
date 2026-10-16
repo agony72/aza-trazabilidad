@@ -31,11 +31,14 @@ import random
 import re
 import sqlite3
 import ssl
+import struct
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 import uuid
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -409,6 +412,44 @@ class Despachador:
 # ---------------------------------------------------------------------------
 
 
+def imagen_simulada(angulo: float, minimo: float, maximo: float, ancho: int = 400, alto: int = 300) -> bytes:
+    """
+    PNG del plato visto desde arriba, como la imagen diagnóstica de la cámara: el sector
+    de tolerancia en verde y la dirección de salida en naranjo. Se dibuja píxel a píxel
+    para no depender de librerías externas.
+    """
+    cx, cy, r = ancho / 2, alto / 2, alto * 0.42
+    rad = math.radians(angulo)
+    ux, uy = math.sin(rad), -math.cos(rad)  # 0° arriba y sentido horario, igual que la cámara
+    filas = bytearray()
+    for y in range(alto):
+        filas.append(0)  # cada fila del PNG parte con su tipo de filtro (0 = ninguno)
+        for x in range(ancho):
+            dx, dy = x - cx, y - cy
+            distancia = math.hypot(dx, dy)
+            color = (14, 16, 20)
+            if distancia <= r and (math.degrees(math.atan2(dx, -dy)) - minimo) % 360 <= maximo - minimo:
+                color = (30, 70, 50)
+            if abs(distancia - r) <= 1.5:
+                color = (90, 96, 108)
+            if 0 <= dx * ux + dy * uy <= r and abs(dx * uy - dy * ux) <= 2.5:
+                color = (255, 140, 40)
+            if math.hypot(dx - r * ux, dy - r * uy) <= 8:
+                color = (255, 190, 80)
+            filas.extend(color)
+
+    def bloque(tipo: bytes, datos: bytes) -> bytes:
+        return struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", zlib.crc32(tipo + datos))
+
+    cabecera = struct.pack(">IIBBBBB", ancho, alto, 8, 2, 0, 0, 0)  # 8 bits por canal, RGB
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + bloque(b"IHDR", cabecera)
+        + bloque(b"IDAT", zlib.compress(bytes(filas), 9))
+        + bloque(b"IEND", b"")
+    )
+
+
 def simular(
     config: Config,
     cola: Cola,
@@ -416,7 +457,12 @@ def simular(
     intervalo: float,
     cantidad: int | None,
 ) -> None:
-    """Genera resultados simulados con un subconjunto de los campos del metricas.json real."""
+    """
+    Genera resultados simulados con un subconjunto de los campos del metricas.json real
+    y su imagen diagnóstica, que se envía igual que la de la cámara.
+    """
+    carpeta_imagenes = Path(tempfile.gettempdir()) / "aza_planta_simulada"
+    carpeta_imagenes.mkdir(exist_ok=True)
     if not config.lote:
         sys.exit("Indique el lote en curso con AZA_LOTE (por ejemplo, el que muestra la pantalla de planta).")
     try:
@@ -465,7 +511,9 @@ def simular(
                     "simulado": True,
                 },
             }
-            if cola.encolar(datos):
+            imagen = carpeta_imagenes / f"Trigger_{gatillo}.png"
+            imagen.write_bytes(imagen_simulada(angulo, minimo, maximo))
+            if cola.encolar(datos, str(imagen)):
                 generados += 1
                 log.info("Gatillo %s encolado: %.2f°", gatillo, angulo)
             proximo = time.monotonic() + intervalo
