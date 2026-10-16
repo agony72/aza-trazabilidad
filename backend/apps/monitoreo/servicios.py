@@ -14,9 +14,11 @@ from django.utils import timezone
 
 from apps.alarmas.models import Evento, ReglaAlarma, TipoRegla
 from apps.captura.models import EquipoCaptura
+from apps.core.turnos import inicio_del_turno, turno_de
 from apps.inspecciones.dominio import ESTADOS_COMPUTABLES, Estado
 from apps.inspecciones.models import Inspeccion
 from apps.produccion.models import Lote
+from apps.produccion.servicios import lote_en_curso
 from apps.recetas.servicios import version_vigente
 
 MSG_SIN_INSPECCIONES = "Aún no hay inspecciones registradas para esta receta"
@@ -84,6 +86,22 @@ def _fila(inspeccion: Inspeccion) -> dict:
     }
 
 
+def resultados_del_turno(cantidad: int = 60) -> dict:
+    """Lo medido desde que empezó el turno actual: conteo por estado y los últimos resultados."""
+    ahora = timezone.now()
+    desde = inicio_del_turno(ahora)
+    del_turno = Inspeccion.objects.filter(fecha_hora__gte=desde)
+    conteo = del_turno.aggregate(
+        total=Count("id"),
+        aprobados=Count("id", filter=Q(estado=Estado.APROBADO)),
+        rechazados=Count("id", filter=Q(estado=Estado.RECHAZADO)),
+        no_concluyentes=Count("id", filter=Q(estado=Estado.NO_CONCLUYENTE)),
+        sin_receta=Count("id", filter=Q(estado=Estado.SIN_RECETA)),
+    )
+    recientes = del_turno.select_related("batch__lote__receta").order_by("-fecha_hora", "-id")[:cantidad]
+    return {"turno": turno_de(ahora), "desde": desde, **conteo, "resultados": [_fila(i) for i in recientes]}
+
+
 def resultado_vigente() -> dict:
     """Último resultado, tendencia de los últimos N batches y alertas."""
     receta, lote = _receta_activa()
@@ -93,10 +111,23 @@ def resultado_vigente() -> dict:
     regla = ReglaAlarma.objects.filter(tipo=TipoRegla.RECHAZOS_CONSECUTIVOS, activa=True).order_by("parametro").first()
     umbral = regla.parametro if regla else None
 
+    abierto = lote_en_curso()
     respuesta = {
         "hora_servidor": timezone.now(),
         "receta": None,
         "lote": lote.codigo if lote else None,
+        # Nulo cuando nadie ha iniciado un lote: la planta no tiene a qué asociar sus resultados.
+        "lote_en_curso": (
+            {
+                "id": abierto.pk,
+                "codigo": abierto.codigo,
+                "receta": abierto.receta.nombre,
+                "receta_id": abierto.receta_id,
+                "fecha_inicio": abierto.fecha_inicio,
+            }
+            if abierto
+            else None
+        ),
         "bandas": None,
         "ultimo": None,
         "tendencia": [],

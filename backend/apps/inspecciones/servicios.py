@@ -3,7 +3,7 @@ Registro de un resultado de inspección.
 
 Secuencia:
 1. Si la combinación gatillo + fecha ya existe, se devuelve el registro existente (reenvío).
-2. Se valida el lote y la coherencia de la receta informada.
+2. Se valida el lote informado o, si no viene, se toma el que estaba en curso a esa hora.
 3. Se obtiene la versión de receta vigente en el momento de la medición.
 4. Se determina el estado con la regla pura del dominio.
 5. Se guardan batch e inspección en una sola transacción, copiando los límites.
@@ -24,6 +24,7 @@ from apps.core.turnos import turno_de
 from apps.inspecciones.dominio import determinar_estado
 from apps.inspecciones.models import Inspeccion
 from apps.produccion.models import Batch, Lote
+from apps.produccion.servicios import lote_en_el_momento
 from apps.recetas.servicios import version_vigente
 
 log = logging.getLogger("aza.ingesta")
@@ -31,6 +32,7 @@ log = logging.getLogger("aza.ingesta")
 MSG_LOTE_NO_REGISTRADO = "El lote indicado no está registrado"
 MSG_RECETA_NO_CORRESPONDE = "La receta informada no corresponde a la receta del lote"
 MSG_LOTE_CERRADO = "El lote ya estaba cerrado a la hora de la inspección"
+MSG_SIN_LOTE_EN_CURSO = "No había un lote en curso a la hora de la inspección"
 
 
 @dataclass(frozen=True)
@@ -62,9 +64,15 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
         log.info("ingesta_reenvio", extra={"inspeccion": existente.pk, "gatillo": numero_gatillo})
         return ResultadoIngesta(existente, reenvio=True)
 
-    lote = Lote.objects.select_related("receta").filter(codigo__iexact=datos["codigo_lote"].strip()).first()
-    if lote is None:
-        raise ErrorNegocio(MSG_LOTE_NO_REGISTRADO, "lote_no_registrado")
+    codigo_lote = (datos.get("codigo_lote") or "").strip()
+    if codigo_lote:
+        lote = Lote.objects.select_related("receta").filter(codigo__iexact=codigo_lote).first()
+        if lote is None:
+            raise ErrorNegocio(MSG_LOTE_NO_REGISTRADO, "lote_no_registrado")
+    else:
+        lote = lote_en_el_momento(fecha_hora)
+        if lote is None:
+            raise ErrorNegocio(MSG_SIN_LOTE_EN_CURSO, "sin_lote_en_curso")
     if lote.fecha_termino is not None and fecha_hora > lote.fecha_termino:
         # Un lote cerrado no cambia: su expediente es el que se entregó.
         raise ErrorNegocio(MSG_LOTE_CERRADO, "lote_cerrado")

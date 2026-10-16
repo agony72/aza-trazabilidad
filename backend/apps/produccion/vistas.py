@@ -1,14 +1,19 @@
-"""API de lotes: el supervisor los consulta y el administrador los crea y cierra."""
+"""
+API de lotes. El supervisor los consulta y el administrador los crea y cierra.
+Desde la pantalla de planta, cualquier perfil puede cambiar el lote en curso.
+"""
 
 from django.db.models import Count
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from apps.core.excepciones import ErrorNegocio
 from apps.core.permisos import Capacidad, TieneCapacidad
 from apps.produccion import servicios
 from apps.produccion.models import Lote
-from apps.produccion.serializers import LoteCrearSerializer, LoteSerializer
+from apps.produccion.serializers import IniciarLoteSerializer, LoteCrearSerializer, LoteSerializer
 
 
 class LoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
@@ -36,10 +41,55 @@ class LoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     def create(self, request, *args, **kwargs):
         entrada = LoteCrearSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
-        lote = servicios.crear_lote(**entrada.validated_data, autor=request.user, request=request)
+        datos = entrada.validated_data
+        if datos.get("fecha_inicio"):
+            # Registro de un lote con fecha propia (por ejemplo, uno anterior al sistema).
+            lote = servicios.crear_lote(**datos, autor=request.user, request=request)
+        else:
+            # Un lote que parte ahora reemplaza al que estaba en curso.
+            datos.pop("fecha_inicio", None)
+            lote = servicios.iniciar_lote(**datos, autor=request.user, request=request)
         return Response(LoteSerializer(self.get_queryset().get(pk=lote.pk)).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
     def cerrar(self, request, pk=None, version=None):
         lote = servicios.cerrar_lote(lote=self.get_object(), autor=request.user, request=request)
         return Response(LoteSerializer(self.get_queryset().get(pk=lote.pk)).data)
+
+
+def _datos_lote(lote) -> dict:
+    return LoteSerializer(Lote.objects.select_related("receta", "creado_por").get(pk=lote.pk)).data
+
+
+class LoteEnCursoVista(APIView):
+    """
+    GET: el lote en curso de la línea (o nulo).
+    POST: inicia un lote nuevo; el que estaba en curso se cierra en el mismo instante.
+    """
+
+    permission_classes = [TieneCapacidad]
+    capacidades = {"GET": Capacidad.RESULTADO_VIGENTE, "POST": Capacidad.GESTIONAR_LOTE_EN_CURSO}
+
+    def get(self, request, version=None):
+        lote = servicios.lote_en_curso()
+        return Response(_datos_lote(lote) if lote else None)
+
+    def post(self, request, version=None):
+        entrada = IniciarLoteSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        lote = servicios.iniciar_lote(**entrada.validated_data, autor=request.user, request=request)
+        return Response(_datos_lote(lote), status=status.HTTP_201_CREATED)
+
+
+class CerrarLoteEnCursoVista(APIView):
+    """POST: cierra el lote en curso sin abrir otro (por ejemplo, al detener la línea)."""
+
+    permission_classes = [TieneCapacidad]
+    capacidad = Capacidad.GESTIONAR_LOTE_EN_CURSO
+
+    def post(self, request, version=None):
+        lote = servicios.lote_en_curso()
+        if lote is None:
+            raise ErrorNegocio("No hay un lote en curso", "sin_lote_en_curso", 404)
+        lote = servicios.cerrar_lote(lote=lote, autor=request.user, request=request)
+        return Response(_datos_lote(lote))

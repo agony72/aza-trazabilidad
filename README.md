@@ -15,7 +15,7 @@ Equipo: Mauricio Contreras, Daniel del Real y Matías Sáenz.
 
 | Perfil | Qué ve y qué hace |
 |--------|-------------------|
-| Operador | Una sola pantalla, la de planta: el ángulo del último batch, si fue aprobado o rechazado y por qué, un dial, la tendencia de los últimos 20 batches y un aviso si hay rechazos seguidos. Puede dejar observaciones. |
+| Operador | Una sola pantalla, la de planta: el ángulo del último batch, si fue aprobado o rechazado y por qué, un dial, la tendencia de los últimos 20 batches, los resultados de su turno y un aviso si hay rechazos seguidos. Puede abrir el detalle de cualquier batch, dejar observaciones y cambiar el lote en curso cuando cambia la orden de producción. |
 | Supervisor | Puede consultar todo: el resumen del día, la semana o el mes, el histórico con filtros, el detalle de cada inspección, el expediente de un lote, la bitácora, las recetas y los lotes. Atiende las alarmas y exporta a CSV. |
 | Administrador | Lo mismo que el supervisor, y además configura: usuarios, recetas, lotes, alarmas y los equipos de la planta. |
 
@@ -112,6 +112,8 @@ tener que modificarlo:
 
 1. En **Configuración → Equipos de captura** se genera la clave del PC de la planta y se
    copia en `agente_planta/.env`, junto con la dirección `https://` del servidor.
+   El lote no se configura ahí: el operador lo inicia desde la pantalla de planta y el
+   servidor asocia cada resultado al lote que estaba en curso a la hora en que se midió.
 2. En el PC de la planta se ejecuta
    `python agente.py vigilar --carpeta <carpeta de resultados de APP-AZA>`.
    La primera vez solo toma lo que se capture desde ese momento; con `--desde AAAA-MM-DD`
@@ -119,9 +121,8 @@ tener que modificarlo:
 3. Se deja programado para que arranque junto con el equipo.
 
 Si la cámara no logra medir un batch, igual se registra como «no concluyente», así que
-ningún batch se pierde. Si el servidor rechaza resultados porque el lote estaba mal
-configurado, el agente los guarda aparte y se recuperan con
-`python agente.py reencolar --lote CODIGO`.
+ningún batch se pierde. Si llegan resultados de un momento en que no había lote en curso,
+el agente los guarda aparte y se recuperan con `python agente.py reencolar --lote CODIGO`.
 
 ## Pruebas
 
@@ -139,7 +140,7 @@ npm test
 
 | Qué se probó | Resultado |
 |--------------|-----------|
-| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 176 aprobadas sobre PostgreSQL 18, 81 % del código cubierto |
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 194 aprobadas sobre PostgreSQL 18, 83 % del código cubierto |
 | Prueba de volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | El 95 % de las consultas respondió en 44 ms o menos (la meta era 2 s). Se midió con SQLite; falta repetirla con PostgreSQL |
 | Pruebas del frontend | 21 aprobadas. Cubren formatos, claves, el cliente de la API, la explicación del veredicto y el inicio de sesión. Faltan pruebas de las demás pantallas |
 | Prueba de carga con Locust (`pruebas_carga/locustfile.py`, leer primero las notas del archivo) | Se probó el script con 12 usuarios durante 30 s, sin errores, en el servidor de desarrollo. Falta la prueba formal en el servidor de producción |

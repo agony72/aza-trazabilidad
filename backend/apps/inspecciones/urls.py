@@ -16,6 +16,7 @@ urlpatterns = [
         name="ingesta-evidencia",
     ),
     path("ingesta/estado/", vistas_ingesta.EstadoAgenteVista.as_view(), name="ingesta-estado"),
+    path("ingesta/lote-en-curso/", vistas_ingesta.LoteEnCursoVista.as_view(), name="ingesta-lote-en-curso"),
     path(
         "ingesta/lotes/<str:codigo>/receta-vigente/",
         vistas_ingesta.RecetaVigenteVista.as_view(),

@@ -22,6 +22,7 @@ from apps.inspecciones import evidencia, servicios
 from apps.inspecciones.models import Inspeccion
 from apps.inspecciones.serializers import EstadoAgenteSerializer, IngestaSerializer
 from apps.produccion.models import Lote
+from apps.produccion.servicios import lote_en_curso
 from apps.recetas.servicios import version_vigente
 
 
@@ -109,13 +110,26 @@ class RecetaVigenteVista(VistaIngesta):
         lote = Lote.objects.select_related("receta").filter(codigo__iexact=codigo[:40]).first()
         if lote is None:
             raise ErrorNegocio("El lote indicado no está registrado", "lote_no_registrado", 404)
-        vigente = version_vigente(lote.receta)
-        return Response(
-            {
-                "lote": lote.codigo,
-                "receta": lote.receta.nombre,
-                "version": vigente.numero_version if vigente else None,
-                "limite_min": vigente.limite_min if vigente else None,
-                "limite_max": vigente.limite_max if vigente else None,
-            }
-        )
+        return Response(_lote_y_receta(lote))
+
+
+class LoteEnCursoVista(VistaIngesta):
+    """GET /ingesta/lote-en-curso/ — el lote que el operador dejó en curso y su tolerancia."""
+
+    @extend_schema(summary="Lote en curso de la línea", responses=OpenApiTypes.OBJECT)
+    def get(self, request, version=None):
+        lote = lote_en_curso()
+        if lote is None:
+            raise ErrorNegocio("No hay un lote en curso", "sin_lote_en_curso", 404)
+        return Response(_lote_y_receta(lote))
+
+
+def _lote_y_receta(lote: Lote) -> dict:
+    vigente = version_vigente(lote.receta)
+    return {
+        "lote": lote.codigo,
+        "receta": lote.receta.nombre,
+        "version": vigente.numero_version if vigente else None,
+        "limite_min": vigente.limite_min if vigente else None,
+        "limite_max": vigente.limite_max if vigente else None,
+    }

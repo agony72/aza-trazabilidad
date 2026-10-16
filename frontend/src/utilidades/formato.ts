@@ -30,6 +30,9 @@ export function formatearFechaHora(iso?: string | null): string {
 }
 export const formatearFecha = (iso?: string | null) => (iso ? fechaCorta.format(new Date(iso)) : "—");
 export const formatearHora = (iso?: string | null) => (iso ? hora.format(new Date(iso)) : "—");
+const horaMinuto = new Intl.DateTimeFormat("es-CL", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hour12: false });
+/** «15:00»: para horarios como el inicio de un turno, donde los segundos sobran. */
+export const formatearHoraMinuto = (iso?: string | null) => (iso ? horaMinuto.format(new Date(iso)) : "—");
 export const formatearDiaMes = (iso: string) => diaMes.format(new Date(`${iso}T12:00:00`));
 
 export function formatearNumero(valor: number | null | undefined, decimales = 2): string {

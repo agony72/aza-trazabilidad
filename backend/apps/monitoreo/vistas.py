@@ -32,6 +32,17 @@ class VigenteVista(APIView):
         return Response(servicios.resultado_vigente())
 
 
+class TurnoVista(APIView):
+    """Resultados del turno en curso, para que el operador revise lo que pasó en su turno."""
+
+    permission_classes = [TieneCapacidad]
+    capacidad = Capacidad.RESULTADO_VIGENTE
+
+    @extend_schema(summary="Resultados del turno en curso", responses=OpenApiTypes.OBJECT)
+    def get(self, request, version=None):
+        return Response(servicios.resultados_del_turno())
+
+
 class PeriodoSerializer(serializers.Serializer):
     desde = serializers.DateField(required=False)
     hasta = serializers.DateField(required=False)

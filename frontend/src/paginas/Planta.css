@@ -132,3 +132,16 @@
     max-width: 220px;
   }
 }
+
+/* Cambio de lote: al final de la franja de contexto */
+.planta__cambio-lote {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Resultados del turno: se desplaza dentro de la tarjeta */
+.planta__turno {
+  max-height: 360px;
+  overflow-y: auto;
+}

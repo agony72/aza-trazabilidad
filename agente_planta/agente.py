@@ -50,7 +50,7 @@ log = logging.getLogger("agente")
 
 # Rechazos del servidor que se deben a la configuración del equipo, no al dato:
 # se apartan para no trabar la cola y se recuperan con «reencolar» al corregirla.
-CODIGOS_CONFIGURACION = {"lote_no_registrado", "lote_cerrado", "receta_no_corresponde"}
+CODIGOS_CONFIGURACION = {"lote_no_registrado", "lote_cerrado", "receta_no_corresponde", "sin_lote_en_curso"}
 
 
 def hora_local(momento: datetime | None = None) -> datetime:
@@ -353,8 +353,8 @@ class Despachador:
                     gatillo = json.loads(datos)["numero_gatillo"]
                     if error.codigo in CODIGOS_CONFIGURACION:
                         log.error(
-                            "Resultado apartado (gatillo %s): %s. Corrija AZA_LOTE y ejecute "
-                            "«python agente.py reencolar --lote CODIGO».",
+                            "Resultado apartado (gatillo %s): %s. Revise el lote en la pantalla de planta "
+                            "y ejecute «python agente.py reencolar --lote CODIGO».",
                             gatillo,
                             error,
                         )
@@ -450,6 +450,21 @@ def imagen_simulada(angulo: float, minimo: float, maximo: float, ancho: int = 40
     )
 
 
+def consultar_lote(config: Config, cliente: Cliente) -> dict | None:
+    """
+    Lote y tolerancia con que trabaja la línea. Con AZA_LOTE fijo se usa ese lote;
+    si no, el que el operador dejó en curso en la pantalla de planta. None si no hay.
+    """
+    ruta = f"/ingesta/lotes/{config.lote}/receta-vigente/" if config.lote else "/ingesta/lote-en-curso/"
+    try:
+        _, datos = cliente.json("GET", ruta)
+    except ErrorPermanente as error:
+        if error.codigo in {"sin_lote_en_curso", "lote_no_registrado"}:
+            return None
+        raise
+    return datos
+
+
 def simular(
     config: Config,
     cola: Cola,
@@ -459,33 +474,47 @@ def simular(
 ) -> None:
     """
     Genera resultados simulados con un subconjunto de los campos del metricas.json real
-    y su imagen diagnóstica, que se envía igual que la de la cámara.
+    y su imagen diagnóstica, que se envía igual que la de la cámara. Sigue al lote en
+    curso: si el operador lo cambia, los ángulos pasan a rodear la tolerancia nueva, y
+    si no hay ninguno espera, como una línea detenida.
     """
     carpeta_imagenes = Path(tempfile.gettempdir()) / "aza_planta_simulada"
     carpeta_imagenes.mkdir(exist_ok=True)
-    if not config.lote:
-        sys.exit("Indique el lote en curso con AZA_LOTE (por ejemplo, el que muestra la pantalla de planta).")
-    try:
-        _, vigente = despachador.cliente.json("GET", f"/ingesta/lotes/{config.lote}/receta-vigente/")
-    except (ErrorTransitorio, ErrorPermanente) as error:
-        sys.exit(f"No se pudo consultar la receta del lote {config.lote}: {error}")
-    minimo = float(vigente.get("limite_min") or 0)
-    maximo = float(vigente.get("limite_max") or 90)
-    centro, semi = (minimo + maximo) / 2, (maximo - minimo) / 2
-    log.info(
-        "Simulando sobre el lote %s, receta %s (%.0f° a %.0f°)",
-        config.lote,
-        vigente["receta"],
-        minimo,
-        maximo,
-    )
-
+    vigente = None
+    esperando = False
     gatillo = int(time.time()) % 1_000_000
     desvio = 0.0
     generados = 0
     proximo = time.monotonic()
     while cantidad is None or generados < cantidad:
         if time.monotonic() >= proximo:
+            proximo = time.monotonic() + intervalo
+            try:
+                actual = consultar_lote(config, despachador.cliente)
+            except ErrorTransitorio:
+                actual = vigente  # sin red la cámara sigue midiendo con la última tolerancia conocida
+            except ErrorPermanente as error:
+                sys.exit(f"El servidor rechazó la consulta del lote: {error}")
+            if actual is None:
+                if not esperando:
+                    log.info("No hay un lote en curso: la línea queda detenida hasta que se inicie uno.")
+                vigente, esperando = None, True
+                despachador.ciclo()
+                time.sleep(0.5)
+                continue
+            if vigente is None or actual["lote"] != vigente["lote"]:
+                desvio = 0.0
+                log.info(
+                    "Simulando sobre el lote %s, receta %s (%.0f° a %.0f°)",
+                    actual["lote"],
+                    actual["receta"],
+                    float(actual.get("limite_min") or 0),
+                    float(actual.get("limite_max") or 90),
+                )
+            vigente, esperando = actual, False
+            minimo = float(vigente.get("limite_min") or 0)
+            maximo = float(vigente.get("limite_max") or 90)
+            centro, semi = (minimo + maximo) / 2, (maximo - minimo) / 2
             desvio = 0.82 * desvio + random.gauss(0, semi * 0.2)  # noqa: S311
             if random.random() < 0.05:  # noqa: S311
                 desvio += random.choice([-1, 1]) * semi * random.uniform(0.9, 1.6)  # noqa: S311
@@ -496,8 +525,8 @@ def simular(
             datos = {
                 "numero_gatillo": gatillo,
                 "fecha_hora": momento.isoformat(),
+                # Vacío: el servidor lo asocia al lote que estaba en curso a esa hora.
                 "codigo_lote": config.lote,
-                "receta": vigente["receta"],
                 "angulo_salida": f"{angulo:.2f}",
                 "confianza_angulo": confianza,
                 "confianza_salida": "alta",
@@ -516,7 +545,6 @@ def simular(
             if cola.encolar(datos, str(imagen)):
                 generados += 1
                 log.info("Gatillo %s encolado: %.2f°", gatillo, angulo)
-            proximo = time.monotonic() + intervalo
         despachador.ciclo()
         time.sleep(0.5)
     while cola.tamano():
@@ -592,8 +620,6 @@ def vigilar(
     raiz: Path,
     desde: datetime | None,
 ) -> None:
-    if not config.lote:
-        sys.exit("Indique el lote en curso con AZA_LOTE.")
     if not raiz.is_dir():
         sys.exit(f"No existe la carpeta de resultados {raiz}.")
     # La primera vez solo se toma lo que se capture desde ese momento: las ráfagas

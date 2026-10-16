@@ -176,6 +176,7 @@ function DialogoNuevoLote({ abierto, alCerrar }: { abierto: boolean; alCerrar: (
       <Campo etiqueta="Observación (opcional)">
         {(p) => <input {...p} className="control" maxLength={200} value={datos.observacion} onChange={(e) => setDatos({ ...datos, observacion: e.target.value })} />}
       </Campo>
+      <p className="texto-tenue">El lote parte ahora: si hay uno en curso, se cierra en ese mismo momento.</p>
       {error && !Object.keys(error.errores).length && <Aviso tipo="error">{error.message}</Aviso>}
     </Dialogo>
   );
