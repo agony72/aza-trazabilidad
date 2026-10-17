@@ -72,6 +72,13 @@ Para probar con el mismo motor que se usaría en la empresa:
    el resto de los datos de conexión (están de ejemplo en ese mismo archivo).
 3. Volver a ejecutar `iniciar.bat`. Crea las tablas y carga la demo sola.
 
+Si PostgreSQL no está instalado como servicio de Windows (un clúster creado con
+`initdb`), se agrega en `backend/.env` la línea `PG_CARPETA_DATOS=` con su carpeta de
+datos, por ejemplo `%USERPROFILE%\aza-postgres\datos`. Así `iniciar.bat` lo enciende si
+está apagado, y queda corriendo aunque se cierren sus ventanas. La carpeta tiene que estar
+fuera de `AppData`: los programas instalados desde la Microsoft Store desvían esa carpeta
+a una propia, y el clúster creado desde ellos después no aparece.
+
 Los datos se pueden mirar con HeidiSQL o pgAdmin. Los scripts SQL equivalentes, por
 si se quieren correr a mano, están en `base_de_datos/postgresql/`.
 
