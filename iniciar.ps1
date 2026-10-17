@@ -88,6 +88,25 @@ function BuscarPython {
     return $null
 }
 
+# Lanza un programa que debe seguir encendido aunque se cierre la ventana que ejecutó este script.
+# Con Start-Process el programa queda colgado de quien lo abrió: si esa consola se cierra, Windows
+# lo termina de golpe. Creado a través de WMI no depende de nadie. Si WMI no está disponible
+# (equipo con restricciones), se usa Start-Process igual.
+function IniciarIndependiente([string]$programa, [string]$argumentos) {
+    try {
+        $inicio = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
+        $resultado = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+            CommandLine = "`"$programa`" $argumentos"
+            CurrentDirectory = (Split-Path $programa -Parent)
+            ProcessStartupInformation = $inicio
+        }
+        if ($resultado.ReturnValue -eq 0) { return }
+    } catch {
+        # Sin WMI: se sigue con Start-Process.
+    }
+    Start-Process -FilePath $programa -ArgumentList $argumentos -WindowStyle Hidden
+}
+
 function Ejecutar([string]$descripcion, [scriptblock]$bloque) {
     & $bloque
     if ($LASTEXITCODE -ne 0) { Fallar "Falló: $descripcion. Revise el mensaje de arriba." }
@@ -153,19 +172,30 @@ if ($motor -eq "postgresql") {
         $pgCtl = Get-ChildItem "C:\Program Files\PostgreSQL\*\bin\pg_ctl.exe" -ErrorAction SilentlyContinue |
             Sort-Object FullName -Descending | Select-Object -First 1
         if ($null -eq $pgCtl) { Fallar "No se encontró pg_ctl.exe en C:\Program Files\PostgreSQL." }
+        if (-not (Test-Path (Join-Path $datos "PG_VERSION"))) {
+            Fallar ("No existe la carpeta de datos de PostgreSQL: $datos`n" +
+                "Revise PG_CARPETA_DATOS en backend\.env. Si la carpeta está dentro de AppData, muévala " +
+                "fuera: los programas instalados desde la Microsoft Store desvían AppData a una carpeta propia.")
+        }
         Write-Host "Encendiendo PostgreSQL en el puerto $puertoDb..."
         $registro = Join-Path (Split-Path $datos -Parent) "postgres.log"
-        Start-Process -FilePath $pgCtl.FullName -WindowStyle Hidden `
-            -ArgumentList "start -D `"$datos`" -l `"$registro`" -o `"-p $puertoDb`""
-        [void](EsperarPuerto $equipoDb $puertoDb 30)
-        # El puerto se abre antes de que PostgreSQL termine de arrancar: se espera a que acepte conexiones.
+        IniciarIndependiente $pgCtl.FullName "start -D `"$datos`" -l `"$registro`" -o `"-p $puertoDb`""
+        # El puerto se abre antes de que PostgreSQL termine de arrancar, y después de un apagado brusco
+        # primero se recupera: se espera a que acepte conexiones.
         $pgIsReady = Join-Path $pgCtl.DirectoryName "pg_isready.exe"
-        $limite = (Get-Date).AddSeconds(60)
+        $listo = $false
+        $limite = (Get-Date).AddSeconds(90)
         do {
             & $pgIsReady -h $equipoDb -p $puertoDb -q
-            if ($LASTEXITCODE -eq 0) { break }
+            if ($LASTEXITCODE -eq 0) { $listo = $true; break }
             Start-Sleep -Seconds 1
         } while ((Get-Date) -lt $limite)
+        if (-not $listo) {
+            Write-Host ""
+            Write-Host "Últimas líneas de ${registro}:" -ForegroundColor Yellow
+            Get-Content $registro -Tail 15 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $_" }
+            Fallar "PostgreSQL no terminó de encender. La causa está en las líneas de arriba."
+        }
     }
     if (-not (PuertoAbierto $equipoDb $puertoDb)) {
         Fallar ("No hay PostgreSQL en ${equipoDb}:${puertoDb}. Inicie el servicio de PostgreSQL, " +
