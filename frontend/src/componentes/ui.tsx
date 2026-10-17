@@ -177,22 +177,30 @@ export function Segmentado<T extends string>({
 
 function useCapa(abierto: boolean, alCerrar: () => void) {
   const referencia = useRef<HTMLDivElement>(null);
+  // Se guarda la función de cierre más reciente en una referencia. Si el efecto dependiera de ella,
+  // cada render del formulario (cada tecla) lo volvería a ejecutar y el foco saltaría al primer campo.
+  const cerrar = useRef(alCerrar);
+  useEffect(() => {
+    cerrar.current = alCerrar;
+  });
+  // El foco se mueve solo al abrir: al primer campo, y al cerrar vuelve a donde estaba.
   useEffect(() => {
     if (!abierto) return;
     const anterior = document.activeElement as HTMLElement | null;
-    const teclado = (e: KeyboardEvent) => e.key === "Escape" && alCerrar();
+    const teclado = (e: KeyboardEvent) => e.key === "Escape" && cerrar.current();
     document.addEventListener("keydown", teclado);
-    requestAnimationFrame(() => {
+    const cuadro = requestAnimationFrame(() => {
       const primero = referencia.current?.querySelector<HTMLElement>(
         "input, select, textarea, button:not([data-cerrar])",
       );
       (primero ?? referencia.current)?.focus();
     });
     return () => {
+      cancelAnimationFrame(cuadro);
       document.removeEventListener("keydown", teclado);
       anterior?.focus?.();
     };
-  }, [abierto, alCerrar]);
+  }, [abierto]);
   return referencia;
 }
 
