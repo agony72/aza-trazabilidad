@@ -142,7 +142,7 @@ npm test
 |--------------|-----------|
 | Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 194 aprobadas sobre PostgreSQL 18, 83 % del código cubierto |
 | Prueba de volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | El 95 % de las consultas respondió en 44 ms o menos (la meta era 2 s). Se midió con SQLite; falta repetirla con PostgreSQL |
-| Pruebas del frontend | 21 aprobadas. Cubren formatos, claves, el cliente de la API, la explicación del veredicto y el inicio de sesión. Faltan pruebas de las demás pantallas |
+| Pruebas del frontend | 25 aprobadas. Cubren formatos, claves, el cliente de la API, la explicación del veredicto, el inicio de sesión y que el foco no salte dentro de los diálogos. Faltan pruebas de las demás pantallas |
 | Prueba de carga con Locust (`pruebas_carga/locustfile.py`, leer primero las notas del archivo) | Se probó el script con 12 usuarios durante 30 s, sin errores, en el servidor de desarrollo. Falta la prueba formal en el servidor de producción |
 | Revisión de estilo y seguridad del código (`ruff check apps config`, `npm run lint`) | Sin observaciones |
 | Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna |
