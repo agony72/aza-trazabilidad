@@ -76,8 +76,8 @@ todos (permisos, registros que no se modifican, formato de errores).
 
 ## 5. Metodología: Crystal Clear
 
-La decidimos como grupo y no cambia. La planificación (carta Gantt, reparto del trabajo y
-backlog para Jira) está en `docs/planificacion/`.
+La decidimos como grupo y no cambia. Las tareas de cada iteración se llevan en Jira, con un
+tablero por iteración y un taller de reflexión al cerrarla.
 
 ## 6. Tres perfiles en vez de cuatro
 
