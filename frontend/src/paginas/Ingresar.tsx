@@ -32,7 +32,7 @@ export function Ingresar() {
     try {
       const nueva = await iniciar(username.trim().toLowerCase(), password);
       // Destino fijo según el perfil: nunca una URL recibida por parámetro (redirección abierta).
-      navegar(INICIO_POR_ROL[nueva.rol.codigo], { replace: true });
+      void navegar(INICIO_POR_ROL[nueva.rol.codigo], { replace: true });
     } catch (excepcion) {
       setPassword("");
       setError(excepcion instanceof ErrorApi ? excepcion.message : "No se pudo iniciar sesión.");

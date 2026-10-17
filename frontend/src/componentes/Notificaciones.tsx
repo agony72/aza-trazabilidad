@@ -11,11 +11,14 @@ interface Notificacion {
 
 const Contexto = createContext<(texto: string, tipo?: Notificacion["tipo"]) => void>(() => undefined);
 
+// Identificador correlativo: no necesita ser aleatorio, solo distinto entre avisos.
+let siguienteId = 0;
+
 export function ProveedorNotificaciones({ children }: { children: ReactNode }) {
   const [lista, setLista] = useState<Notificacion[]>([]);
 
   const notificar = useCallback((texto: string, tipo: Notificacion["tipo"] = "exito") => {
-    const id = Date.now() + Math.random();
+    const id = ++siguienteId;
     setLista((actual) => [...actual.slice(-2), { id, texto, tipo }]);
     window.setTimeout(() => setLista((actual) => actual.filter((n) => n.id !== id)), 4000);
   }, []);

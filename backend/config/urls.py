@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse
 from django.urls import include, path, re_path
+from django.views.decorators.http import require_GET
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerSplitView
 
 # Todas las rutas de la API llevan la versión en la ruta.
@@ -20,6 +21,7 @@ API = [
 ]
 
 
+@require_GET
 def salud(request):
     """Sonda de disponibilidad para el orquestador de contenedores. Sin datos internos."""
     return JsonResponse({"estado": "ok"})

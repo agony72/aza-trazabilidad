@@ -22,7 +22,7 @@ export function Expediente() {
   function buscar(evento: FormEvent) {
     evento.preventDefault();
     const limpio = busqueda.trim();
-    if (limpio) navegar(`/expediente/${encodeURIComponent(limpio)}`);
+    if (limpio) void navegar(`/expediente/${encodeURIComponent(limpio)}`);
   }
 
   return (
