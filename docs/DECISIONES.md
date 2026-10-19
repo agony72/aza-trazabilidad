@@ -76,8 +76,8 @@ todos (permisos, registros que no se modifican, formato de errores).
 
 ## 5. Metodología: Crystal Clear
 
-La decidimos como grupo y no cambia. Las tareas de cada iteración se llevan en Jira, con un
-tablero por iteración y un taller de reflexión al cerrarla.
+La decidimos como grupo y no cambia. Trabajamos en iteraciones de dos semanas y cerramos
+cada una con un taller de reflexión.
 
 ## 6. Tres perfiles en vez de cuatro
 
