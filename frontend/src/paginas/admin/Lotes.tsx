@@ -28,6 +28,7 @@ export function Lotes() {
     placeholderData: keepPreviousData,
   });
 
+  // Cerrar fija la fecha de término; desde ahí el lote ya no acepta inspecciones nuevas.
   const cerrar = useMutation({
     mutationFn: (lote: Lote) => api(`/lotes/${lote.id}/cerrar/`, { metodo: "POST" }),
     onSuccess: () => {

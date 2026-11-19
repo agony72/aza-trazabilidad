@@ -34,11 +34,13 @@ export function Equipos() {
   });
   const emitir = useMutation({
     mutationFn: (equipo: EquipoCaptura) => api<EquipoCaptura>(`/equipos/${equipo.id}/emitir-clave/`, { metodo: "POST" }),
+    // La clave completa solo viene en esta respuesta, por eso se guarda en el estado para mostrarla una vez.
     onSuccess: (respuesta) => {
       setClaveEmitida({ equipo: respuesta.nombre, clave: respuesta.clave ?? "" });
       refrescar();
     },
   });
+  // Revocar no borra el equipo: deja de aceptar su clave y su historial queda intacto.
   const revocar = useMutation({
     mutationFn: (equipo: EquipoCaptura) => api(`/equipos/${equipo.id}/revocar/`, { metodo: "POST" }),
     onSuccess: () => {
