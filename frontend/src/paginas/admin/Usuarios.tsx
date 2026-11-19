@@ -21,6 +21,8 @@ export function Usuarios() {
   const [buscar, setBuscar] = useState("");
   const [editando, setEditando] = useState<Usuario | "nuevo" | null>(null);
   const [claveDe, setClaveDe] = useState<Usuario | null>(null);
+  // Desactivar deja a la persona sin acceso, así que se confirma antes, igual que con recetas y equipos.
+  const [desactivando, setDesactivando] = useState<Usuario | null>(null);
 
   const usuarios = useQuery({
     queryKey: ["usuarios", pagina, buscar],
@@ -37,6 +39,7 @@ export function Usuarios() {
     },
     onSuccess: (activo) => {
       notificar(activo ? "Usuario reactivado" : "Usuario desactivado");
+      setDesactivando(null);
       void clienteConsultas.invalidateQueries({ queryKey: ["usuarios"] });
     },
     onError: (error) => notificar(error instanceof ErrorApi ? error.message : "No se pudo cambiar el estado", "error"),
@@ -114,7 +117,7 @@ export function Usuarios() {
                             {!propio &&
                               (u.activo ? (
                                 <button type="button" className="boton boton--fantasma boton--chico"
-                                  onClick={() => cambiarEstado.mutate({ usuario: u, activo: false })}>
+                                  onClick={() => setDesactivando(u)}>
                                   <UserX size={14} aria-hidden="true" />
                                   Desactivar
                                 </button>
@@ -139,6 +142,31 @@ export function Usuarios() {
       </section>
       <DialogoUsuario objetivo={editando} roles={roles.data ?? []} alCerrar={() => setEditando(null)} />
       <DialogoClave usuario={claveDe} alCerrar={() => setClaveDe(null)} />
+      <Dialogo
+        abierto={desactivando !== null}
+        titulo={`Desactivar a ${desactivando?.nombre ?? ""}`}
+        alCerrar={() => setDesactivando(null)}
+        acciones={
+          <>
+            <button type="button" className="boton boton--secundario" onClick={() => setDesactivando(null)}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="boton boton--peligro"
+              disabled={cambiarEstado.isPending}
+              onClick={() => desactivando && cambiarEstado.mutate({ usuario: desactivando, activo: false })}
+            >
+              Desactivar usuario
+            </button>
+          </>
+        }
+      >
+        <p>
+          No podrá volver a entrar hasta que se reactive. Su cuenta no se elimina: sus registros y su historial en la
+          bitácora se conservan.
+        </p>
+      </Dialogo>
     </div>
   );
 }
