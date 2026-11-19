@@ -26,15 +26,15 @@ MSG_DATOS_INSUFICIENTES = "Datos insuficientes para el período seleccionado"
 
 # Distancia angular entre el ángulo y el centro de la tolerancia aplicada. El plato
 # es circular: 355° está a 50° de un centro de 45°, no a 310°.
-_DIFERENCIA = Abs(F("angulo_salida") - (F("limite_min_aplicado") + F("limite_max_aplicado")) / 2)
-_DESVIACION = ExpressionWrapper(Least(_DIFERENCIA, Value(360) - _DIFERENCIA), output_field=FloatField())
+DIFERENCIA = Abs(F("angulo_salida") - (F("limite_min_aplicado") + F("limite_max_aplicado")) / 2)
+DESVIACION = ExpressionWrapper(Least(DIFERENCIA, Value(360) - DIFERENCIA), output_field=FloatField())
 
 
-def _redondear(valor, decimales=2):
+def redondear(valor, decimales=2):
     return None if valor is None else round(float(valor), decimales)
 
 
-def _estado_equipos() -> list[dict]:
+def estado_de_equipos() -> list[dict]:
     limite = timezone.now() - timedelta(minutes=settings.AZA["EQUIPO_MINUTOS_SIN_CONTACTO"])
     alerta_cola = settings.AZA["COLA_PORCENTAJE_ALERTA"]
     equipos = []
@@ -58,10 +58,10 @@ def _estado_equipos() -> list[dict]:
 
 
 def estado_equipos() -> list[dict]:
-    return _estado_equipos()
+    return estado_de_equipos()
 
 
-def _receta_activa():
+def receta_activa():
     lote = Lote.objects.select_related("receta").filter(fecha_termino__isnull=True).order_by("-fecha_inicio").first()
     if lote is not None:
         return lote.receta, lote
@@ -71,16 +71,16 @@ def _receta_activa():
     return None, None
 
 
-def _fila(inspeccion: Inspeccion) -> dict:
+def fila_de(inspeccion: Inspeccion) -> dict:
     return {
         "id": inspeccion.pk,
         "fecha_hora": inspeccion.fecha_hora,
         "numero_gatillo": inspeccion.batch.numero_gatillo,
         "lote": inspeccion.batch.lote.codigo,
         "receta": inspeccion.batch.lote.receta.nombre,
-        "angulo_salida": _redondear(inspeccion.angulo_salida),
-        "limite_min_aplicado": _redondear(inspeccion.limite_min_aplicado),
-        "limite_max_aplicado": _redondear(inspeccion.limite_max_aplicado),
+        "angulo_salida": redondear(inspeccion.angulo_salida),
+        "limite_min_aplicado": redondear(inspeccion.limite_min_aplicado),
+        "limite_max_aplicado": redondear(inspeccion.limite_max_aplicado),
         "estado": inspeccion.estado,
         "estado_texto": inspeccion.get_estado_display(),
     }
@@ -99,12 +99,12 @@ def resultados_del_turno(cantidad: int = 60) -> dict:
         sin_receta=Count("id", filter=Q(estado=Estado.SIN_RECETA)),
     )
     recientes = del_turno.select_related("batch__lote__receta").order_by("-fecha_hora", "-id")[:cantidad]
-    return {"turno": turno_de(ahora), "desde": desde, **conteo, "resultados": [_fila(i) for i in recientes]}
+    return {"turno": turno_de(ahora), "desde": desde, **conteo, "resultados": [fila_de(i) for i in recientes]}
 
 
 def resultado_vigente() -> dict:
     """Último resultado, tendencia de los últimos N batches y alertas."""
-    receta, lote = _receta_activa()
+    receta, lote = receta_activa()
     cantidad = settings.AZA["TENDENCIA_CANTIDAD"]
     # El aviso de la pantalla de planta sigue a la regla de alarma configurada por
     # el administrador: si la regla cambia de umbral o se suspende, el aviso también.
@@ -137,7 +137,7 @@ def resultado_vigente() -> dict:
         "alerta_rechazos": False,
         "umbral_rechazos": umbral,
         "eventos_activos": [],
-        "equipos": _estado_equipos(),
+        "equipos": estado_de_equipos(),
     }
     if receta is None:
         return respuesta
@@ -147,8 +147,8 @@ def resultado_vigente() -> dict:
     respuesta["bandas"] = (
         {
             "version": vigente.numero_version,
-            "limite_min": _redondear(vigente.limite_min),
-            "limite_max": _redondear(vigente.limite_max),
+            "limite_min": redondear(vigente.limite_min),
+            "limite_max": redondear(vigente.limite_max),
         }
         if vigente
         else None
@@ -161,8 +161,8 @@ def resultado_vigente() -> dict:
     )
     if recientes:
         respuesta["mensaje"] = None
-        respuesta["ultimo"] = _fila(recientes[0])
-        respuesta["tendencia"] = [_fila(i) for i in reversed(recientes)]
+        respuesta["ultimo"] = fila_de(recientes[0])
+        respuesta["tendencia"] = [fila_de(i) for i in reversed(recientes)]
         respuesta["cantidad_tendencia"] = len(recientes)
         racha = 0
         for inspeccion in recientes:
@@ -197,10 +197,10 @@ def indicadores(desde, hasta, receta_id=None, turno=None) -> dict:
         no_concluyentes=Count("id", filter=Q(estado=Estado.NO_CONCLUYENTE)),
     )
     computables = conteo["aprobadas"] + conteo["rechazadas"]
-    desviacion = base.filter(estado__in=ESTADOS_COMPUTABLES).aggregate(media=Avg(_DESVIACION))["media"]
+    desviacion = base.filter(estado__in=ESTADOS_COMPUTABLES).aggregate(media=Avg(DESVIACION))["media"]
 
     def tasa(aprobadas, total):
-        return _redondear(100 * aprobadas / total, 1) if total >= minimo else None
+        return redondear(100 * aprobadas / total, 1) if total >= minimo else None
 
     por_receta = []
     for fila in (
@@ -209,7 +209,7 @@ def indicadores(desde, hasta, receta_id=None, turno=None) -> dict:
             total=Count("id"),
             aprobadas=Count("id", filter=Q(estado=Estado.APROBADO)),
             rechazadas=Count("id", filter=Q(estado=Estado.RECHAZADO)),
-            desviacion=Avg(_DESVIACION, filter=Q(estado__in=ESTADOS_COMPUTABLES)),
+            desviacion=Avg(DESVIACION, filter=Q(estado__in=ESTADOS_COMPUTABLES)),
         )
         .order_by("batch__lote__receta__nombre")
     ):
@@ -221,7 +221,7 @@ def indicadores(desde, hasta, receta_id=None, turno=None) -> dict:
                 "total": fila["total"],
                 "computables": n,
                 "tasa_aprobacion": tasa(fila["aprobadas"], n),
-                "desviacion_media": _redondear(fila["desviacion"]) if n >= minimo else None,
+                "desviacion_media": redondear(fila["desviacion"]) if n >= minimo else None,
             }
         )
 
@@ -246,7 +246,7 @@ def indicadores(desde, hasta, receta_id=None, turno=None) -> dict:
             total=Count("id"),
             aprobadas=Count("id", filter=Q(estado=Estado.APROBADO)),
             rechazadas=Count("id", filter=Q(estado=Estado.RECHAZADO)),
-            desviacion=Avg(_DESVIACION, filter=Q(estado__in=ESTADOS_COMPUTABLES)),
+            desviacion=Avg(DESVIACION, filter=Q(estado__in=ESTADOS_COMPUTABLES)),
         )
         .order_by("dia")
     ):
@@ -257,7 +257,7 @@ def indicadores(desde, hasta, receta_id=None, turno=None) -> dict:
                 "total": fila["total"],
                 "computables": n,
                 "tasa_aprobacion": tasa(fila["aprobadas"], n),
-                "desviacion_media": _redondear(fila["desviacion"]) if n >= minimo else None,
+                "desviacion_media": redondear(fila["desviacion"]) if n >= minimo else None,
             }
         )
 
@@ -271,7 +271,7 @@ def indicadores(desde, hasta, receta_id=None, turno=None) -> dict:
         "aprobadas": conteo["aprobadas"],
         "rechazadas": conteo["rechazadas"],
         "tasa_aprobacion": tasa(conteo["aprobadas"], computables),
-        "desviacion_media": _redondear(desviacion) if suficientes else None,
+        "desviacion_media": redondear(desviacion) if suficientes else None,
         "mensaje": None if suficientes else MSG_DATOS_INSUFICIENTES,
         "por_receta": por_receta,
         "por_turno": por_turno,

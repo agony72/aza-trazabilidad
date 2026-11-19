@@ -30,15 +30,15 @@ class InactividadSesionMiddleware:
             inicio = sesion.setdefault(CLAVE_INICIO_SESION, ahora)
             ultima = sesion.get(CLAVE_ULTIMA_ACTIVIDAD, ahora)
             if ahora - inicio > settings.SESSION_COOKIE_AGE:
-                self._cerrar(request, "duración máxima")
+                self.cerrar(request, "duración máxima")
             elif ahora - ultima > settings.SESSION_INACTIVIDAD_SEGUNDOS:
-                self._cerrar(request, "inactividad")
+                self.cerrar(request, "inactividad")
             elif request.headers.get(CABECERA_AUTOMATICA) != "1":
                 sesion[CLAVE_ULTIMA_ACTIVIDAD] = ahora
         return self.get_response(request)
 
     @staticmethod
-    def _cerrar(request, motivo):
+    def cerrar(request, motivo):
         from apps.auditoria.servicios import registrar_cierre_por_inactividad
 
         registrar_cierre_por_inactividad(request, motivo)

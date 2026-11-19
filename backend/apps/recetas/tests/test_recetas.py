@@ -10,13 +10,13 @@ pytestmark = pytest.mark.django_db
 URL = "/api/v1/recetas/"
 
 
-def _crear(cliente, **cambios):
+def crear(cliente, **cambios):
     datos = {"nombre": "SAE 1018 · 6,5 mm", "descripcion": "", "limite_min": "165", "limite_max": "185", **cambios}
     return cliente.post(URL, datos, format="json")
 
 
 def test_alta_de_receta_con_version_inicial(cliente_de, admin):
-    respuesta = _crear(cliente_de(admin))
+    respuesta = crear(cliente_de(admin))
     assert respuesta.status_code == 201
     assert respuesta.data["version_vigente"]["numero_version"] == 1
     assert RegistroAuditoria.objects.filter(accion=Accion.ALTA, entidad="receta").exists()
@@ -24,8 +24,8 @@ def test_alta_de_receta_con_version_inicial(cliente_de, admin):
 
 def test_nombre_repetido(cliente_de, admin):
     cliente = cliente_de(admin)
-    _crear(cliente)
-    respuesta = _crear(cliente, nombre="sae 1018 · 6,5 mm")
+    crear(cliente)
+    respuesta = crear(cliente, nombre="sae 1018 · 6,5 mm")
     assert respuesta.status_code == 400
     assert respuesta.data["detalle"] == "Ya existe una receta con ese nombre"
 
@@ -40,7 +40,7 @@ def test_nombre_repetido(cliente_de, admin):
     ],
 )
 def test_limites_invalidos(cliente_de, admin, minimo, maximo, mensaje):
-    respuesta = _crear(cliente_de(admin), limite_min=minimo, limite_max=maximo)
+    respuesta = crear(cliente_de(admin), limite_min=minimo, limite_max=maximo)
     assert respuesta.status_code == 400
     assert respuesta.data["detalle"] == mensaje
 

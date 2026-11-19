@@ -92,7 +92,7 @@ class TieneCapacidad(BasePermission):
             # Método sin operación definida: se deja que DRF responda 405.
             # No hay nada que proteger porque no existe código que ejecutar.
             return True
-        capacidad = self._capacidad_requerida(request, view)
+        capacidad = self.capacidad_requerida(request, view)
         if capacidad is None:
             return False
         permitido = puede(request.user, capacidad)
@@ -104,7 +104,7 @@ class TieneCapacidad(BasePermission):
         return permitido
 
     @staticmethod
-    def _capacidad_requerida(request, view):
+    def capacidad_requerida(request, view):
         por_metodo = getattr(view, "capacidades", None)
         if por_metodo:
             return por_metodo.get(request.method) or por_metodo.get("*")

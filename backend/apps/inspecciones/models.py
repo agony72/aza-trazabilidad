@@ -28,7 +28,7 @@ class InspeccionQuerySet(models.QuerySet):
     def delete(self):
         raise RegistroInmutableError("Las inspecciones no se eliminan.")
 
-    def _aplicar_retencion(self, **kwargs):
+    def aplicar_retencion(self, **kwargs):
         permitidos = {"uri_evidencia", "evidencia_eliminada_en", "operador"}
         if not set(kwargs) <= permitidos:
             raise RegistroInmutableError("Solo las columnas de retención pueden cambiar.")

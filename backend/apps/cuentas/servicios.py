@@ -9,20 +9,20 @@ from apps.core.excepciones import ErrorNegocio
 from apps.cuentas.models import Usuario
 
 
-def _datos(usuario: Usuario) -> dict:
+def datos(usuario: Usuario) -> dict:
     return {"username": usuario.username, "nombre": usuario.nombre, "rol": usuario.rol.codigo}
 
 
 @transaction.atomic
 def crear_usuario(*, username, nombre, rol, password, autor, request=None) -> Usuario:
     usuario = Usuario.objects.create_user(username=username, password=password, nombre=nombre.strip(), rol=rol)
-    registrar(Accion.ALTA, "usuario", usuario.pk, request=request, usuario=autor, despues=_datos(usuario))
+    registrar(Accion.ALTA, "usuario", usuario.pk, request=request, usuario=autor, despues=datos(usuario))
     return usuario
 
 
 @transaction.atomic
 def actualizar_usuario(*, usuario: Usuario, autor, request=None, nombre=None, rol=None) -> Usuario:
-    antes = _datos(usuario)
+    antes = datos(usuario)
     if rol is not None and rol.pk != usuario.rol_id:
         if usuario.pk == autor.pk:
             raise ErrorNegocio("No puede cambiar su propio rol", "cambio_rol_propio")
@@ -30,7 +30,7 @@ def actualizar_usuario(*, usuario: Usuario, autor, request=None, nombre=None, ro
     if nombre is not None:
         usuario.nombre = nombre.strip()
     usuario.save(update_fields=["nombre", "rol"])
-    despues = _datos(usuario)
+    despues = datos(usuario)
     if antes != despues:
         accion = Accion.CAMBIO_ROL if antes["rol"] != despues["rol"] else Accion.MODIFICACION
         registrar(accion, "usuario", usuario.pk, request=request, usuario=autor, antes=antes, despues=despues)

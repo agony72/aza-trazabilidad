@@ -110,7 +110,7 @@ class RecetaVigenteVista(VistaIngesta):
         lote = Lote.objects.select_related("receta").filter(codigo__iexact=codigo[:40]).first()
         if lote is None:
             raise ErrorNegocio("El lote indicado no está registrado", "lote_no_registrado", 404)
-        return Response(_lote_y_receta(lote))
+        return Response(lote_y_receta(lote))
 
 
 class LoteEnCursoVista(VistaIngesta):
@@ -121,10 +121,10 @@ class LoteEnCursoVista(VistaIngesta):
         lote = lote_en_curso()
         if lote is None:
             raise ErrorNegocio("No hay un lote en curso", "sin_lote_en_curso", 404)
-        return Response(_lote_y_receta(lote))
+        return Response(lote_y_receta(lote))
 
 
-def _lote_y_receta(lote: Lote) -> dict:
+def lote_y_receta(lote: Lote) -> dict:
     vigente = version_vigente(lote.receta)
     return {
         "lote": lote.codigo,

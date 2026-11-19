@@ -19,7 +19,7 @@ class QuerySetSoloAnexado(models.QuerySet):
     def delete(self):
         raise RegistroInmutableError(f"Los registros de {self.model._meta.verbose_name_plural} no se eliminan.")
 
-    def _actualizar_campos_permitidos(self, **kwargs):
+    def actualizar_campos_permitidos(self, **kwargs):
         """Salida controlada para las únicas columnas que la política permite cambiar."""
         return super().update(**kwargs)
 
@@ -67,9 +67,9 @@ def sql_trigger_solo_anexado(tabla: str) -> tuple[str, str]:
 def solo_en_postgresql(sql: str):
     """Envuelve SQL para que una migración RunPython lo ejecute solo en PostgreSQL."""
 
-    def _ejecutar(apps, schema_editor):
+    def ejecutar(apps, schema_editor):
         if schema_editor.connection.vendor == "postgresql":
             # Sin parámetros: el SQL de los triggers usa «%» de PL/pgSQL, no marcadores de psycopg.
             schema_editor.execute(sql, params=None)
 
-    return _ejecutar
+    return ejecutar

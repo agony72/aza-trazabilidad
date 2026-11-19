@@ -18,7 +18,7 @@ class SesionAutenticacion(SessionAuthentication):
         return 'Session realm="aza"'
 
 
-class _VerificadorCsrf(CsrfViewMiddleware):
+class VerificadorCsrf(CsrfViewMiddleware):
     def _reject(self, request, reason):
         return reason
 
@@ -32,7 +32,7 @@ def exigir_csrf(request) -> None:
     una cuenta del atacante (login CSRF).
     """
     peticion = getattr(request, "_request", request)
-    verificador = _VerificadorCsrf(lambda req: None)
+    verificador = VerificadorCsrf(lambda req: None)
     verificador.process_request(peticion)
     motivo = verificador.process_view(peticion, None, (), {})
     if motivo:

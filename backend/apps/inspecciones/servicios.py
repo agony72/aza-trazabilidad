@@ -41,7 +41,7 @@ class ResultadoIngesta:
     reenvio: bool
 
 
-def _existente(numero_gatillo: int, fecha_hora) -> Inspeccion | None:
+def inspeccion_existente(numero_gatillo: int, fecha_hora) -> Inspeccion | None:
     return (
         Inspeccion.objects.select_related("batch")
         .filter(batch__numero_gatillo=numero_gatillo, batch__fecha_hora_gatillo=fecha_hora)
@@ -49,7 +49,7 @@ def _existente(numero_gatillo: int, fecha_hora) -> Inspeccion | None:
     )
 
 
-def _operador(username: str | None):
+def operador_de(username: str | None):
     if not username:
         return None
     return get_user_model().objects.filter(username=username.strip().lower(), is_active=True).first()
@@ -59,7 +59,7 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
     numero_gatillo = datos["numero_gatillo"]
     fecha_hora = datos["fecha_hora"]
 
-    existente = _existente(numero_gatillo, fecha_hora)
+    existente = inspeccion_existente(numero_gatillo, fecha_hora)
     if existente is not None:
         log.info("ingesta_reenvio", extra={"inspeccion": existente.pk, "gatillo": numero_gatillo})
         return ResultadoIngesta(existente, reenvio=True)
@@ -102,7 +102,7 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
             inspeccion = Inspeccion.objects.create(
                 batch=batch,
                 version_receta=version,
-                operador=_operador(datos.get("operador")),
+                operador=operador_de(datos.get("operador")),
                 equipo=equipo,
                 fecha_hora=fecha_hora,
                 angulo_salida=datos["angulo_salida"],
@@ -118,7 +118,7 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
             motor.evaluar(inspeccion)
     except IntegrityError:
         # Dos envíos simultáneos del mismo gatillo: gana uno, el otro es reenvío.
-        existente = _existente(numero_gatillo, fecha_hora)
+        existente = inspeccion_existente(numero_gatillo, fecha_hora)
         if existente is None:
             raise
         return ResultadoIngesta(existente, reenvio=True)

@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db
 LOGIN = "/api/v1/auth/inicio-sesion/"
 
 
-def _cliente_con_csrf():
+def cliente_con_csrf():
     cliente = APIClient(enforce_csrf_checks=True)
     token = cliente.get("/api/v1/auth/csrf/").data["csrf"]
     cliente.credentials(HTTP_X_CSRFTOKEN=token)
@@ -24,7 +24,7 @@ def _cliente_con_csrf():
 
 def test_inicio_de_sesion_correcto_entrega_perfil_y_capacidades(crear_usuario):
     crear_usuario("operador.uno", CodigoRol.OPERADOR)
-    respuesta = _cliente_con_csrf().post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json")
+    respuesta = cliente_con_csrf().post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json")
     assert respuesta.status_code == 200
     assert respuesta.data["rol"]["codigo"] == "OPERADOR"
     assert "resultado_vigente" in respuesta.data["capacidades"]
@@ -34,7 +34,7 @@ def test_inicio_de_sesion_correcto_entrega_perfil_y_capacidades(crear_usuario):
 
 def test_la_cookie_de_sesion_es_httponly(crear_usuario):
     crear_usuario("operador.uno")
-    cliente = _cliente_con_csrf()
+    cliente = cliente_con_csrf()
     respuesta = cliente.post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json")
     cookie = respuesta.cookies["aza_sesion"]
     assert cookie["httponly"]
@@ -51,14 +51,14 @@ def test_sin_token_csrf_el_inicio_de_sesion_se_rechaza(crear_usuario):
 @pytest.mark.parametrize("usuario", ["operador.uno", "no.existe"])
 def test_el_mensaje_de_error_no_revela_si_el_usuario_existe(crear_usuario, usuario):
     crear_usuario("operador.uno")
-    respuesta = _cliente_con_csrf().post(LOGIN, {"username": usuario, "password": "Incorrecta#123"}, format="json")
+    respuesta = cliente_con_csrf().post(LOGIN, {"username": usuario, "password": "Incorrecta#123"}, format="json")
     assert respuesta.status_code == 400
     assert respuesta.data["detalle"] == "Usuario o clave incorrectos"
 
 
 def test_cinco_intentos_fallidos_bloquean_la_cuenta(crear_usuario):
     crear_usuario("operador.uno")
-    cliente = _cliente_con_csrf()
+    cliente = cliente_con_csrf()
     for _ in range(4):
         assert cliente.post(LOGIN, {"username": "operador.uno", "password": "x"}, format="json").status_code == 400
     quinto = cliente.post(LOGIN, {"username": "operador.uno", "password": "x"}, format="json")
@@ -73,7 +73,7 @@ def test_cinco_intentos_fallidos_bloquean_la_cuenta(crear_usuario):
 
 def test_usuario_desactivado_no_puede_entrar(crear_usuario):
     crear_usuario("operador.uno", is_active=False)
-    respuesta = _cliente_con_csrf().post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json")
+    respuesta = cliente_con_csrf().post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json")
     assert respuesta.status_code == 400
 
 
@@ -83,7 +83,7 @@ def test_sin_sesion_la_api_responde_401():
 
 def test_cierre_de_sesion_invalida_la_sesion(crear_usuario):
     crear_usuario("operador.uno")
-    cliente = _cliente_con_csrf()
+    cliente = cliente_con_csrf()
     inicio = cliente.post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json")
     cliente.credentials(HTTP_X_CSRFTOKEN=inicio.data["csrf"])
     assert cliente.post("/api/v1/auth/cierre-sesion/").status_code == 204
@@ -157,33 +157,33 @@ def test_el_administrador_no_puede_desactivarse_a_si_mismo(cliente_de, admin):
     assert respuesta.data["detalle"] == "No puede desactivar su propia cuenta"
 
 
-def _sesion_iniciada(crear_usuario):
+def sesion_iniciada(crear_usuario):
     crear_usuario("operador.uno")
-    cliente = _cliente_con_csrf()
+    cliente = cliente_con_csrf()
     assert cliente.post(LOGIN, {"username": "operador.uno", "password": CLAVE_VALIDA}, format="json").status_code == 200
     return cliente
 
 
-def _mover_reloj(cliente, clave, segundos_atras):
+def mover_reloj(cliente, clave, segundos_atras):
     sesion = cliente.session
     sesion[clave] = int(time.time()) - segundos_atras
     sesion.save()
 
 
 def test_la_sesion_dura_como_maximo_un_turno_aunque_haya_actividad(crear_usuario):
-    cliente = _sesion_iniciada(crear_usuario)
-    _mover_reloj(cliente, CLAVE_INICIO_SESION, 8 * 3600 + 60)
+    cliente = sesion_iniciada(crear_usuario)
+    mover_reloj(cliente, CLAVE_INICIO_SESION, 8 * 3600 + 60)
     assert cliente.get("/api/v1/auth/sesion/").status_code in (401, 403)
     cierre = RegistroAuditoria.objects.get(accion=Accion.CIERRE_INACTIVIDAD)
     assert cierre.detalle == "duración máxima"
 
 
 def test_las_consultas_automaticas_no_cuentan_como_actividad(crear_usuario):
-    cliente = _sesion_iniciada(crear_usuario)
-    _mover_reloj(cliente, CLAVE_ULTIMA_ACTIVIDAD, 10 * 60)
+    cliente = sesion_iniciada(crear_usuario)
+    mover_reloj(cliente, CLAVE_ULTIMA_ACTIVIDAD, 10 * 60)
     cliente.get("/api/v1/monitoreo/equipos/", HTTP_X_CONSULTA_AUTOMATICA="1")
     assert time.time() - cliente.session[CLAVE_ULTIMA_ACTIVIDAD] >= 10 * 60
 
-    _mover_reloj(cliente, CLAVE_ULTIMA_ACTIVIDAD, 31 * 60)
+    mover_reloj(cliente, CLAVE_ULTIMA_ACTIVIDAD, 31 * 60)
     assert cliente.get("/api/v1/monitoreo/equipos/", HTTP_X_CONSULTA_AUTOMATICA="1").status_code in (401, 403)
     assert RegistroAuditoria.objects.get(accion=Accion.CIERRE_INACTIVIDAD).detalle == "inactividad"

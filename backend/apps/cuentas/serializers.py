@@ -44,7 +44,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "nombre", "rol", "activo", "ultimo_acceso", "fecha_alta"]
 
 
-def _validar_clave(clave: str, usuario: Usuario | None) -> None:
+def validar_clave(clave: str, usuario: Usuario | None) -> None:
     try:
         password_validation.validate_password(clave, usuario)
     except DjangoValidationError as exc:
@@ -76,7 +76,7 @@ class UsuarioCrearSerializer(serializers.Serializer):
             raise serializers.ValidationError({"password_confirmacion": ["Las claves no coinciden"]})
         candidato = Usuario(username=datos["username"], nombre=datos["nombre"])
         try:
-            _validar_clave(datos["password"], candidato)
+            validar_clave(datos["password"], candidato)
         except serializers.ValidationError as exc:
             raise serializers.ValidationError({"password": exc.detail}) from exc
         return datos
@@ -95,7 +95,7 @@ class EstablecerClaveSerializer(serializers.Serializer):
         if datos["password"] != datos["password_confirmacion"]:
             raise serializers.ValidationError({"password_confirmacion": ["Las claves no coinciden"]})
         try:
-            _validar_clave(datos["password"], self.context.get("usuario"))
+            validar_clave(datos["password"], self.context.get("usuario"))
         except serializers.ValidationError as exc:
             raise serializers.ValidationError({"password": exc.detail}) from exc
         return datos

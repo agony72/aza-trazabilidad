@@ -257,7 +257,7 @@ class Cliente:
         self.config = config
         self.contexto = ssl.create_default_context(cafile=config.ca or None)
 
-    def _solicitud(self, metodo: str, ruta: str, cuerpo: bytes | None, tipo: str | None) -> tuple[int, dict]:
+    def enviar_solicitud(self, metodo: str, ruta: str, cuerpo: bytes | None, tipo: str | None) -> tuple[int, dict]:
         cabeceras = {
             "Authorization": f"ClaveServicio {self.config.clave}",
             "Accept": "application/json",
@@ -290,7 +290,7 @@ class Cliente:
 
     def json(self, metodo: str, ruta: str, datos: dict | None = None) -> tuple[int, dict]:
         cuerpo = json.dumps(datos).encode() if datos is not None else None
-        return self._solicitud(metodo, ruta, cuerpo, "application/json" if cuerpo else None)
+        return self.enviar_solicitud(metodo, ruta, cuerpo, "application/json" if cuerpo else None)
 
     def subir_imagen(self, inspeccion_id: int, ruta_imagen: str) -> None:
         contenido = Path(ruta_imagen).read_bytes()
@@ -304,7 +304,7 @@ class Cliente:
             + f"\r\n--{frontera}--\r\n".encode()
         )
         try:
-            self._solicitud(
+            self.enviar_solicitud(
                 "POST",
                 f"/ingesta/inspecciones/{inspeccion_id}/evidencia/",
                 cuerpo,

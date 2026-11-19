@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 id_solicitud_actual: ContextVar[str] = ContextVar("id_solicitud_actual", default="-")
 
-_CAMPOS_ESTANDAR = set(vars(logging.makeLogRecord({}))) | {"message", "asctime"}
+CAMPOS_ESTANDAR = set(vars(logging.makeLogRecord({}))) | {"message", "asctime"}
 
 
 class FiltroIdSolicitud(logging.Filter):
@@ -28,7 +28,7 @@ class FormateadorJson(logging.Formatter):
         extras = {
             clave: valor
             for clave, valor in vars(record).items()
-            if clave not in _CAMPOS_ESTANDAR and clave != "id_solicitud" and not clave.startswith("_")
+            if clave not in CAMPOS_ESTANDAR and clave != "id_solicitud" and not clave.startswith("_")
         }
         if extras:
             datos["contexto"] = extras

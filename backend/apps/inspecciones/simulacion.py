@@ -25,13 +25,13 @@ class EstadoSimulador:
     desvio: float = 0.0
     gatillo: int = 1
     semilla: int | None = None
-    _azar: random.Random = field(init=False, repr=False)
+    azar: random.Random = field(init=False, repr=False)
 
     def __post_init__(self):
-        self._azar = random.Random(self.semilla)
+        self.azar = random.Random(self.semilla)
 
     def siguiente_angulo(self) -> float:
-        azar = self._azar
+        azar = self.azar
         # La deriva vuelve lentamente al centro, con saltos ocasionales.
         self.desvio = 0.82 * self.desvio + azar.gauss(0, self.semiancho * 0.2)
         if azar.random() < 0.035:
@@ -42,10 +42,10 @@ class EstadoSimulador:
 
     def sin_medicion(self) -> bool:
         """Cerca del 1 % de las ráfagas la cámara no detecta la salida ni el plato."""
-        return self._azar.random() < 0.01
+        return self.azar.random() < 0.01
 
     def confianza(self) -> tuple[str, str]:
-        tirada = self._azar.random()
+        tirada = self.azar.random()
         if tirada < 0.025:
             return "baja", "alta"
         if tirada < 0.04:
@@ -59,7 +59,7 @@ def payload(estado: EstadoSimulador, momento: datetime, codigo_lote: str, receta
     angulo = estado.siguiente_angulo()
     confianza_angulo, confianza_salida = estado.confianza()
     medido = not estado.sin_medicion()
-    azar = estado._azar
+    azar = estado.azar
     total_frames = azar.randint(126, 134)
     primer_cuadro = azar.randint(8, 30)
     cuadro_angulo = primer_cuadro + azar.randint(2, 12)

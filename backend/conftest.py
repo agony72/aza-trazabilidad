@@ -23,7 +23,7 @@ def despues_del_cambio() -> str:
 
 
 @pytest.fixture(autouse=True)
-def _cache_limpio():
+def cache_limpio():
     """django-axes y los límites de tasa usan la caché: se limpia entre pruebas."""
     from django.core.cache import cache
 
@@ -34,12 +34,12 @@ def _cache_limpio():
 
 @pytest.fixture
 def crear_usuario(db):
-    def _crear(username="usuario.prueba", rol=CodigoRol.OPERADOR, password=CLAVE_VALIDA, **extra):
+    def crear(username="usuario.prueba", rol=CodigoRol.OPERADOR, password=CLAVE_VALIDA, **extra):
         return Usuario.objects.create_user(
             username=username, password=password, nombre=f"Nombre {username}", rol=Rol.objects.get(codigo=rol), **extra
         )
 
-    return _crear
+    return crear
 
 
 @pytest.fixture
@@ -55,12 +55,12 @@ def usuarios(crear_usuario):
 def cliente_de():
     """Cliente API con sesión iniciada para un usuario dado."""
 
-    def _cliente(usuario):
+    def cliente_para(usuario):
         cliente = APIClient()
         cliente.force_authenticate(usuario)
         return cliente
 
-    return _cliente
+    return cliente_para
 
 
 @pytest.fixture
@@ -108,7 +108,7 @@ def payload(lote):
 
     contador = {"gatillo": 1000}
 
-    def _payload(**cambios):
+    def payload_con(**cambios):
         contador["gatillo"] += 1
         datos = {
             "numero_gatillo": contador["gatillo"],
@@ -125,14 +125,14 @@ def payload(lote):
         datos.update(cambios)
         return datos
 
-    return _payload
+    return payload_con
 
 
 @pytest.fixture
 def ingresar(cliente_planta, payload):
     """Registra un resultado por la API de ingesta y devuelve la respuesta."""
 
-    def _ingresar(**cambios):
+    def ingresar_con(**cambios):
         return cliente_planta.post("/api/v1/ingesta/inspecciones/", payload(**cambios), format="json")
 
-    return _ingresar
+    return ingresar_con

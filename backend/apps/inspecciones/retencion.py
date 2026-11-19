@@ -41,7 +41,7 @@ def aplicar(ahora=None, *, simular: bool = False) -> ResumenRetencion:
     for inspeccion in vencidas.iterator(chunk_size=500):
         evidencia.eliminar_por_retencion(inspeccion)
         eliminadas += 1
-    desvinculados = con_operador._aplicar_retencion(operador=None)
+    desvinculados = con_operador.aplicar_retencion(operador=None)
 
     if eliminadas or desvinculados:
         registrar(

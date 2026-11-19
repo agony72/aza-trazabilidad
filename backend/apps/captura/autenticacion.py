@@ -26,10 +26,10 @@ class CredencialServicioAutenticacion(BaseAuthentication):
         cabecera = request.headers.get("Authorization", "")
         esquema, _, clave = cabecera.partition(" ")
         if esquema != ESQUEMA or not clave.strip():
-            self._rechazar(request, "sin credencial")
+            self.rechazar(request, "sin credencial")
         equipo = credenciales.verificar(clave.strip())
         if equipo is None:
-            self._rechazar(request, "credencial inválida o revocada")
+            self.rechazar(request, "credencial inválida o revocada")
         EquipoCaptura.objects.filter(pk=equipo.pk).update(ultimo_contacto=timezone.now())
         return PrincipalServicio(equipo), None
 
@@ -37,7 +37,7 @@ class CredencialServicioAutenticacion(BaseAuthentication):
         return ESQUEMA
 
     @staticmethod
-    def _rechazar(request, motivo):
+    def rechazar(request, motivo):
         registrar(
             Accion.CREDENCIAL_RECHAZADA,
             "ingesta",

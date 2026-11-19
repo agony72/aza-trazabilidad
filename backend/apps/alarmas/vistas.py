@@ -28,7 +28,7 @@ class ReglaAlarmaSerializer(serializers.ModelSerializer):
         fields = ["id", "nombre", "tipo", "tipo_texto", "parametro", "severidad", "activa"]
 
 
-def _valores(regla: ReglaAlarma) -> dict:
+def valores(regla: ReglaAlarma) -> dict:
     return {
         "nombre": regla.nombre,
         "tipo": regla.tipo,
@@ -52,14 +52,14 @@ class ReglaAlarmaViewSet(
     @transaction.atomic
     def perform_create(self, serializer):
         regla = serializer.save()
-        registrar(Accion.ALTA, "regla_alarma", regla.pk, request=self.request, despues=_valores(regla))
+        registrar(Accion.ALTA, "regla_alarma", regla.pk, request=self.request, despues=valores(regla))
 
     @transaction.atomic
     def perform_update(self, serializer):
-        antes = _valores(serializer.instance)
+        antes = valores(serializer.instance)
         regla = serializer.save()
         registrar(
-            Accion.MODIFICACION, "regla_alarma", regla.pk, request=self.request, antes=antes, despues=_valores(regla)
+            Accion.MODIFICACION, "regla_alarma", regla.pk, request=self.request, antes=antes, despues=valores(regla)
         )
 
 

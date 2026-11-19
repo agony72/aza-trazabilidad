@@ -70,7 +70,7 @@ class Command(BaseCommand):
             raise CommandError("poblar_demo solo corre en desarrollo (DEBUG=True).")
         if opciones["reiniciar"]:
             call_command("flush", interactive=False, verbosity=0)
-            self._recrear_datos_base()
+            self.recrear_datos_base()
         elif Inspeccion.objects.exists():
             if opciones["si_esta_vacia"]:
                 self.stdout.write("La base ya tiene datos de demostración: no se cargó nada.")
@@ -78,17 +78,17 @@ class Command(BaseCommand):
             raise CommandError("La base ya tiene inspecciones. Use --reiniciar para partir de cero (solo desarrollo).")
 
         ahora = timezone.now().replace(microsecond=0)
-        usuarios = self._cuentas()
+        usuarios = self.crear_cuentas()
         admin = usuarios["admin.aza"]
-        recetas = self._recetas(admin, ahora)
-        equipo, clave = self._equipo(admin)
-        self._historia_antigua(recetas[1], ahora)
-        self._historia(recetas, ahora, equipo)
-        self._evidencias()
-        self._observaciones(usuarios)
-        self._atender_eventos_antiguos(usuarios["supervisor.aza"], ahora)
+        recetas = self.crear_recetas(admin, ahora)
+        equipo, clave = self.crear_equipo(admin)
+        self.historia_antigua(recetas[1], ahora)
+        self.historia(recetas, ahora, equipo)
+        self.evidencias()
+        self.crear_observaciones(usuarios)
+        self.atender_eventos_antiguos(usuarios["supervisor.aza"], ahora)
         resumen = retencion.aplicar()
-        self._escribir_clave_agente(clave)
+        self.escribir_clave_agente(clave)
 
         self.stdout.write(self.style.SUCCESS("Datos de demostración cargados."))
         self.stdout.write(f"  Inspecciones: {Inspeccion.objects.count()}  ·  Lotes: {Lote.objects.count()}")
@@ -96,7 +96,7 @@ class Command(BaseCommand):
         self.stdout.write("  Cuentas de prueba: ver README.md, sección «Cómo iniciarlo».")
 
     @staticmethod
-    def _recrear_datos_base():
+    def recrear_datos_base():
         """flush vacía también lo que cargan las migraciones de datos: se vuelve a cargar."""
         for modulo, funcion in [
             ("apps.cuentas.migrations.0002_roles_iniciales", "crear_roles"),
@@ -105,7 +105,7 @@ class Command(BaseCommand):
         ]:
             getattr(importlib.import_module(modulo), funcion)(django_apps, None)
 
-    def _cuentas(self) -> dict:
+    def crear_cuentas(self) -> dict:
         usuarios = {}
         for username, nombre, rol, clave in CUENTAS_DEMO:
             usuario = Usuario.objects.filter(username=username).first()
@@ -129,7 +129,7 @@ class Command(BaseCommand):
         return usuarios
 
     @transaction.atomic
-    def _recetas(self, admin, ahora) -> list[Receta]:
+    def crear_recetas(self, admin, ahora) -> list[Receta]:
         recetas = []
         for nombre, descripcion, minimo, maximo in RECETAS_DEMO:
             receta, creada = Receta.objects.get_or_create(nombre=nombre, defaults={"descripcion": descripcion})
@@ -172,7 +172,7 @@ class Command(BaseCommand):
         return recetas
 
     @staticmethod
-    def _equipo(admin):
+    def crear_equipo(admin):
         equipo, _ = EquipoCaptura.objects.get_or_create(
             nombre="Línea 1 · formador de espiras",
             defaults={"descripcion": "Equipo industrial con APP-AZA y cámara de 1.660 cuadros por segundo"},
@@ -184,12 +184,12 @@ class Command(BaseCommand):
         equipo.refresh_from_db()
         return equipo, clave
 
-    def _registrar_lote(self, lote, desde, cantidad, minutos, equipo=None, semilla=None, limite=None):
+    def registrar_lote(self, lote, desde, cantidad, minutos, equipo=None, semilla=None, limite=None):
         vigente = lote.receta.versiones.order_by("-numero_version").first()
         estado = simulacion.EstadoSimulador(
             float(vigente.centro),
             float(vigente.limite_max - vigente.limite_min) / 2,
-            gatillo=self._gatillo,
+            gatillo=self.gatillo,
             semilla=semilla,
         )
         # Un lote cerrado no recibe inspecciones posteriores a su cierre.
@@ -203,11 +203,11 @@ class Command(BaseCommand):
             entrada = IngestaSerializer(data=datos)
             entrada.is_valid(raise_exception=True)
             registrar_resultado(entrada.validated_data, equipo)
-        self._gatillo = estado.gatillo
+        self.gatillo = estado.gatillo
 
-    def _historia_antigua(self, receta, ahora):
+    def historia_antigua(self, receta, ahora):
         """Un lote de hace cuatro meses: su evidencia ya venció la retención de 90 días."""
-        self._gatillo = 1
+        self.gatillo = 1
         inicio = ahora - timedelta(days=120)
         lote = Lote.objects.create(
             codigo="L-2606-001",
@@ -216,11 +216,11 @@ class Command(BaseCommand):
             fecha_termino=inicio + timedelta(hours=8),
             observacion="Lote de referencia antiguo",
         )
-        self._registrar_lote(lote, inicio, 12, 30, semilla=7)
+        self.registrar_lote(lote, inicio, 12, 30, semilla=7)
         for inspeccion in Inspeccion.objects.filter(batch__lote=lote)[:6]:
-            evidencia.guardar_evidencia(inspeccion, self._imagen(inspeccion))
+            evidencia.guardar_evidencia(inspeccion, self.imagen(inspeccion))
 
-    def _historia(self, recetas, ahora, equipo):
+    def historia(self, recetas, ahora, equipo):
         # Cada lote parte al inicio del turno A (07:00), como en la planta.
         inicio = timezone.localtime(ahora - timedelta(days=DIAS_HISTORIA)).replace(
             hour=7, minute=0, second=0, microsecond=0
@@ -239,7 +239,7 @@ class Command(BaseCommand):
                 fecha_inicio=fecha_inicio,
                 fecha_termino=None if ultimo else fecha_inicio + timedelta(days=duracion),
             )
-            self._registrar_lote(
+            self.registrar_lote(
                 lote,
                 fecha_inicio,
                 int(BATCHES_POR_DIA * duracion),
@@ -253,7 +253,7 @@ class Command(BaseCommand):
         self.stdout.write(f"  Historia de {DIAS_HISTORIA} días cargada en {indice} lotes.")
 
     @staticmethod
-    def _imagen(inspeccion):
+    def imagen(inspeccion):
         contenido = simulacion.imagen_diagnostica(
             float(inspeccion.angulo_salida),
             float(inspeccion.limite_min_aplicado) if inspeccion.limite_min_aplicado is not None else None,
@@ -261,15 +261,15 @@ class Command(BaseCommand):
         )
         return ContentFile(contenido, name="resultado_analisis.png")
 
-    def _evidencias(self):
+    def evidencias(self):
         recientes = Inspeccion.objects.filter(uri_evidencia__isnull=True, angulo_salida__isnull=False).order_by(
             "-fecha_hora"
         )[:60]
         for inspeccion in recientes:
-            evidencia.guardar_evidencia(inspeccion, self._imagen(inspeccion))
+            evidencia.guardar_evidencia(inspeccion, self.imagen(inspeccion))
 
     @staticmethod
-    def _observaciones(usuarios):
+    def crear_observaciones(usuarios):
         textos = [
             (usuarios["operador.aza"], "Se retrasó el batch siguiente 4 segundos tras el rechazo."),
             (usuarios["supervisor.aza"], "Revisado con mantención: guía de salida con desgaste. Se programa cambio."),
@@ -281,7 +281,7 @@ class Command(BaseCommand):
             Observacion.objects.create(inspeccion=inspeccion, autor=autor, texto=texto)
 
     @staticmethod
-    def _atender_eventos_antiguos(supervisor, ahora):
+    def atender_eventos_antiguos(supervisor, ahora):
         """En una operación real, los avisos de días anteriores ya fueron revisados."""
         from apps.alarmas.models import Evento
 
@@ -291,7 +291,7 @@ class Command(BaseCommand):
             evento.atendido_en = evento.fecha_hora + timedelta(minutes=20)
             evento.save(update_fields=["atendido", "atendido_por", "atendido_en"])
 
-    def _escribir_clave_agente(self, clave):
+    def escribir_clave_agente(self, clave):
         ruta = Path(settings.BASE_DIR).parent / "agente_planta" / ".env"
         if ruta.parent.exists():
             ruta.write_text(

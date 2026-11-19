@@ -31,11 +31,11 @@ class ErrorNegocio(exceptions.APIException):
             self.status_code = estado
 
 
-def _primer_mensaje(errores) -> str:
+def primer_mensaje(errores) -> str:
     if isinstance(errores, list) and errores:
-        return _primer_mensaje(errores[0])
+        return primer_mensaje(errores[0])
     if isinstance(errores, dict) and errores:
-        return _primer_mensaje(next(iter(errores.values())))
+        return primer_mensaje(next(iter(errores.values())))
     return str(errores)
 
 
@@ -57,7 +57,7 @@ def manejador_excepciones(exc, context):
 
     if isinstance(exc, exceptions.ValidationError):
         datos = respuesta.data
-        cuerpo = {"detalle": _primer_mensaje(datos), "codigo": "validacion"}
+        cuerpo = {"detalle": primer_mensaje(datos), "codigo": "validacion"}
         if isinstance(datos, dict):
             cuerpo["errores"] = datos
         respuesta.data = cuerpo
