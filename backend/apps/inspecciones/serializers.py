@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.inspecciones.dominio import Confianza
@@ -62,7 +63,7 @@ class InspeccionDetalleSerializer(InspeccionSerializer):
     equipo = serializers.CharField(source="equipo.nombre", default=None)
     evidencia = serializers.SerializerMethodField()
     observaciones = ObservacionSerializer(many=True)
-    eventos = EventoResumenSerializer(many=True)
+    eventos = serializers.SerializerMethodField()
 
     class Meta(InspeccionSerializer.Meta):
         fields = [
@@ -80,6 +81,12 @@ class InspeccionDetalleSerializer(InspeccionSerializer):
             "eventos",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(EventoResumenSerializer(many=True))
+    def get_eventos(self, inspeccion):
+        # Del más antiguo al más reciente, como se leen en el detalle; usa los eventos ya precargados.
+        eventos = sorted(inspeccion.eventos.all(), key=lambda evento: (evento.fecha_hora, evento.id))
+        return EventoResumenSerializer(eventos, many=True).data
 
     def get_evidencia(self, inspeccion) -> dict:
         if inspeccion.evidencia_eliminada_en:
