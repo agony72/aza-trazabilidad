@@ -1,10 +1,8 @@
--- =============================================================================
 -- 04 · Restricciones de unicidad, de dominio e índices
 -- Las reglas de negocio se declaran en la base de datos, no solo en la
 -- aplicación: aunque alguien opere la base por fuera, no puede romperlas.
--- =============================================================================
 
--- ---------- Unicidad ----------
+-- Unicidad
 ALTER TABLE rol            ADD CONSTRAINT rol_codigo_uq            UNIQUE (codigo);
 ALTER TABLE rol            ADD CONSTRAINT rol_nombre_uq            UNIQUE (nombre);
 ALTER TABLE usuario        ADD CONSTRAINT usuario_username_uq      UNIQUE (username);
@@ -22,7 +20,7 @@ ALTER TABLE regla_alarma   ADD CONSTRAINT regla_alarma_nombre_uq   UNIQUE (nombr
 -- Una sola versión abierta (vigente) por receta: índice único parcial.
 CREATE UNIQUE INDEX version_receta_una_vigente_uq ON version_receta (receta_id) WHERE vigente_hasta IS NULL;
 
--- ---------- Dominio (CHECK) ----------
+-- Dominio (CHECK)
 ALTER TABLE rol ADD CONSTRAINT rol_codigo_ck
     CHECK (codigo IN ('OPERADOR', 'SUPERVISOR', 'ADMINISTRADOR'));
 
@@ -52,7 +50,7 @@ ALTER TABLE regla_alarma ADD CONSTRAINT regla_alarma_tipo_ck
     CHECK (tipo IN ('RECHAZOS_CONSECUTIVOS', 'DERIVA_SOSTENIDA', 'NO_CONCLUYENTES_CONSECUTIVOS'));
 ALTER TABLE equipo_captura ADD CONSTRAINT equipo_pendientes_ck CHECK (pendientes_envio >= 0);
 
--- ---------- Índices (consultas frecuentes: histórico, expediente, ingesta) ----------
+-- Índices (consultas frecuentes: histórico, expediente, ingesta)
 CREATE INDEX usuario_rol_idx              ON usuario (rol_id);
 CREATE INDEX version_receta_vigencia_idx  ON version_receta (receta_id, vigente_hasta);
 CREATE INDEX lote_fecha_inicio_idx        ON lote (fecha_inicio);

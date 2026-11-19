@@ -1,9 +1,7 @@
--- =============================================================================
 -- 03 · Llaves foráneas (integridad referencial)
 -- ON DELETE RESTRICT en todas: un registro con historia asociada no se puede
 -- borrar (equivale a PROTECT en Django). Usuarios, recetas y equipos se
 -- desactivan; inspecciones, observaciones y auditoría no se borran nunca.
--- =============================================================================
 
 ALTER TABLE usuario
     ADD CONSTRAINT usuario_rol_fk FOREIGN KEY (rol_id) REFERENCES rol (id) ON DELETE RESTRICT;
