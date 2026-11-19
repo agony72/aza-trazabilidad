@@ -19,6 +19,7 @@ CAMPOS_SECRETOS = {"password", "clave", "hash_clave", "clave_servicio", "token"}
 def limpiar(valores):
     if not isinstance(valores, dict):
         return valores
+    # Las claves nunca llegan a la bitácora, ni siquiera cifradas.
     return {k: ("[omitido]" if k in CAMPOS_SECRETOS else v) for k, v in valores.items()}
 
 
@@ -26,6 +27,7 @@ def usuario_de(request):
     if request is None:
         return None
     usuario = getattr(request, "user", None)
+    # Un equipo de captura también autentica, pero no es un usuario: en ese caso queda sin usuario.
     return usuario if getattr(usuario, "is_authenticated", False) and hasattr(usuario, "rol_id") else None
 
 
@@ -43,6 +45,7 @@ def registrar(
 ) -> RegistroAuditoria:
     entrada = RegistroAuditoria.objects.create(
         usuario=usuario or usuario_de(request),
+        # Los textos se recortan al largo de cada columna para que un detalle largo no haga fallar el registro.
         actor_descripcion=actor_descripcion[:80],
         accion=accion,
         entidad=entidad[:40],
