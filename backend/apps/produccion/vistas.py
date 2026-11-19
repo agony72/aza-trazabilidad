@@ -4,6 +4,7 @@ Desde la pantalla de planta, cualquier perfil puede cambiar el lote en curso.
 """
 
 from django.db.models import Count
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -70,10 +71,12 @@ class LoteEnCursoVista(APIView):
     permission_classes = [TieneCapacidad]
     capacidades = {"GET": Capacidad.RESULTADO_VIGENTE, "POST": Capacidad.GESTIONAR_LOTE_EN_CURSO}
 
+    @extend_schema(summary="Lote en curso", responses={200: LoteSerializer})
     def get(self, request, version=None):
         lote = servicios.lote_en_curso()
         return Response(datos_lote(lote) if lote else None)
 
+    @extend_schema(summary="Iniciar un lote nuevo", request=IniciarLoteSerializer, responses={201: LoteSerializer})
     def post(self, request, version=None):
         entrada = IniciarLoteSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
@@ -87,6 +90,7 @@ class CerrarLoteEnCursoVista(APIView):
     permission_classes = [TieneCapacidad]
     capacidad = Capacidad.GESTIONAR_LOTE_EN_CURSO
 
+    @extend_schema(summary="Cerrar el lote en curso", request=None, responses={200: LoteSerializer})
     def post(self, request, version=None):
         lote = servicios.lote_en_curso()
         if lote is None:
