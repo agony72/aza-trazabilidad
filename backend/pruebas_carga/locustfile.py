@@ -43,7 +43,8 @@ def leer_env_agente():
 
 leer_env_agente()
 CLAVE = os.environ.get("AZA_CLAVE_SERVICIO", "")
-LOTE = os.environ.get("AZA_LOTE", "L-2610-011")
+# Vacío: se usa el lote que el operador dejó en curso, igual que hace el agente de planta.
+LOTE = os.environ.get("AZA_LOTE", "")
 USUARIO = os.environ.get("AZA_USUARIO_CARGA", "supervisor.aza")
 CLAVE_USUARIO = os.environ.get("AZA_CLAVE_CARGA", "AzaDemo-Superv#2026")  # cuenta de demostración
 
@@ -56,11 +57,13 @@ class SistemaCaptura(HttpUser):
 
     def on_start(self):
         # Los ángulos se generan alrededor de la tolerancia real del lote, como en planta.
+        ruta = f"/api/v1/ingesta/lotes/{LOTE}/receta-vigente/" if LOTE else "/api/v1/ingesta/lote-en-curso/"
         vigente = self.client.get(
-            f"/api/v1/ingesta/lotes/{LOTE}/receta-vigente/",
+            ruta,
             headers={"Authorization": f"ClaveServicio {CLAVE}"},
             name="ingesta: receta vigente",
         ).json()
+        self.lote = LOTE or vigente.get("lote") or ""
         minimo, maximo = float(vigente.get("limite_min") or 0), float(vigente.get("limite_max") or 90)
         self.centro, self.semiancho = (minimo + maximo) / 2, (maximo - minimo) / 2
 
@@ -73,7 +76,7 @@ class SistemaCaptura(HttpUser):
             json={
                 "numero_gatillo": next(gatillos),
                 "fecha_hora": momento.isoformat(),
-                "codigo_lote": LOTE,
+                "codigo_lote": self.lote,
                 "angulo_salida": f"{angulo:.2f}",
                 "confianza_angulo": "alta",
                 "confianza_salida": "alta",
