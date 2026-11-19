@@ -105,8 +105,7 @@ def test_credencial_invalida_rechaza_y_queda_registrada(payload, cabecera):
 
 
 def test_credencial_revocada_deja_de_funcionar(cliente_planta, equipo_y_clave, payload):
-    equipo, clave = equipo_y_clave
-    credenciales.revocar(equipo)
+    credenciales.revocar(equipo_y_clave[0])
     assert cliente_planta.post(URL, payload(), format="json").status_code == 401
 
 

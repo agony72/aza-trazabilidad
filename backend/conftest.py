@@ -96,7 +96,7 @@ def equipo_y_clave(db):
 
 @pytest.fixture
 def cliente_planta(equipo_y_clave):
-    equipo, clave = equipo_y_clave
+    clave = equipo_y_clave[1]
     cliente = APIClient()
     cliente.credentials(HTTP_AUTHORIZATION=f"ClaveServicio {clave}")
     return cliente
