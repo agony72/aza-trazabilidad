@@ -15,7 +15,8 @@ class Observacion(ModeloSoloAnexado):
     se anexa y no se edita ni se borra.
     """
 
-    inspeccion = models.ForeignKey(Inspeccion, on_delete=models.PROTECT, related_name="observaciones")
+    # Indexada por observacion_inspeccion_idx (en Meta).
+    inspeccion = models.ForeignKey(Inspeccion, on_delete=models.PROTECT, related_name="observaciones", db_index=False)
     autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     fecha_hora = models.DateTimeField(auto_now_add=True)
     texto = models.CharField(max_length=500)

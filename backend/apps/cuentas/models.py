@@ -73,7 +73,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         ],
     )
     nombre = models.CharField("nombre completo", max_length=120)
-    rol = models.ForeignKey(Rol, on_delete=models.PROTECT, related_name="usuarios")
+    # El índice de rol_id es usuario_rol_idx (en Meta); sin db_index=False Django crearía otro igual.
+    rol = models.ForeignKey(Rol, on_delete=models.PROTECT, related_name="usuarios", db_index=False)
     is_active = models.BooleanField("activo", default=True)
     is_staff = models.BooleanField("acceso al admin de Django", default=False)
     fecha_alta = models.DateTimeField(default=timezone.now)
