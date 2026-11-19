@@ -7,7 +7,7 @@ Secuencia:
 3. Se obtiene la versión de receta vigente en el momento de la medición.
 4. Se determina el estado con la regla pura del dominio.
 5. Se guardan batch e inspección en una sola transacción, copiando los límites.
-6. Se evalúan las reglas de alarma.
+6. Se avisa que hay una inspección nueva; las alarmas evalúan sus reglas.
 """
 
 import logging
@@ -17,12 +17,12 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from apps.alarmas import motor
 from apps.captura.models import EquipoCaptura
 from apps.core.excepciones import ErrorNegocio
 from apps.core.turnos import turno_de
 from apps.inspecciones.dominio import determinar_estado
 from apps.inspecciones.models import Inspeccion
+from apps.inspecciones.senales import inspeccion_registrada
 from apps.produccion.models import Batch, Lote
 from apps.produccion.servicios import lote_en_el_momento
 from apps.recetas.servicios import version_vigente
@@ -115,7 +115,7 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
                 frame_angulo=datos.get("frame_angulo"),
                 metricas=datos.get("metricas") or {},
             )
-            motor.evaluar(inspeccion)
+            inspeccion_registrada.send(sender=Inspeccion, inspeccion=inspeccion)
     except IntegrityError:
         # Dos envíos simultáneos del mismo gatillo: gana uno, el otro es reenvío.
         existente = inspeccion_existente(numero_gatillo, fecha_hora)
