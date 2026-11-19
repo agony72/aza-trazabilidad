@@ -1,11 +1,12 @@
-"""Registro automático de los eventos de sesión en la bitácora."""
+"""Registro automático en la bitácora de los eventos de sesión y de los accesos sin permiso."""
 
 from axes.signals import user_locked_out
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
 from django.dispatch import receiver
 
 from apps.auditoria.models import Accion
-from apps.auditoria.servicios import registrar
+from apps.auditoria.servicios import registrar, registrar_acceso_denegado
+from apps.core.senales import acceso_denegado
 
 
 @receiver(user_logged_in, dispatch_uid="auditoria_inicio_sesion")
@@ -35,3 +36,8 @@ def bloqueo(sender, request, username=None, ip_address=None, **kwargs):
         actor_descripcion=str(username or "")[:50],
         detalle="Bloqueo de 15 minutos por intentos fallidos consecutivos",
     )
+
+
+@receiver(acceso_denegado, dispatch_uid="auditoria_acceso_denegado")
+def acceso_sin_permiso(sender, request, capacidad, **kwargs):
+    registrar_acceso_denegado(request, capacidad)
