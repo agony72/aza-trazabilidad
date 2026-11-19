@@ -32,7 +32,9 @@ const INTERVALO_MS = 5000; // La vista se actualiza sola en menos de diez segund
 /** Resultado vigente y tendencia: lo que el operador necesita para decidir el batch siguiente. */
 export function Planta() {
   const { puede } = useSesion();
-  const [observando, setObservando] = useState(false);
+  // Se guarda el batch al abrir el diálogo: la vista se refresca cada 5 s y, si se tomara
+  // siempre el último, la observación podría quedar anotada en un batch que llegó después.
+  const [observando, setObservando] = useState<{ id: number; gatillo: number } | null>(null);
   const [cambiandoLote, setCambiandoLote] = useState(false);
   const [seleccion, setSeleccion] = useState<number | null>(null);
   const gestionaLote = puede("gestionar_lote_en_curso");
@@ -163,7 +165,11 @@ export function Planta() {
             </dl>
             <div className="fila">
               {puede("registrar_observacion") && (
-                <button type="button" className="boton boton--secundario" onClick={() => setObservando(true)}>
+                <button
+                  type="button"
+                  className="boton boton--secundario"
+                  onClick={() => setObservando({ id: ultimo.id, gatillo: ultimo.numero_gatillo })}
+                >
                   <MessageSquarePlus size={16} aria-hidden="true" />
                   Registrar observación
                 </button>
@@ -214,12 +220,12 @@ export function Planta() {
       <PanelInspeccion id={seleccion} alCerrar={() => setSeleccion(null)} />
       <DialogoLote abierto={cambiandoLote} enCurso={datos.lote_en_curso} alCerrar={() => setCambiandoLote(false)} />
 
-      {ultimo && (
+      {observando && (
         <DialogoObservacion
-          abierto={observando}
-          inspeccionId={ultimo.id}
-          gatillo={ultimo.numero_gatillo}
-          alCerrar={() => setObservando(false)}
+          abierto
+          inspeccionId={observando.id}
+          gatillo={observando.gatillo}
+          alCerrar={() => setObservando(null)}
         />
       )}
     </div>
