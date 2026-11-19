@@ -2,6 +2,7 @@
 
 import csv
 import io
+from decimal import Decimal
 
 PREFIJOS_PELIGROSOS = ("=", "+", "-", "@", "\t", "\r")
 
@@ -9,6 +10,9 @@ PREFIJOS_PELIGROSOS = ("=", "+", "-", "@", "\t", "\r")
 def celda_segura(valor) -> str:
     if valor is None:
         return ""
+    if isinstance(valor, Decimal | float):
+        # Excel con configuración chilena separa los decimales con coma.
+        return str(valor).replace(".", ",")
     texto = str(valor)
     if texto.startswith("-"):
         # Un número negativo legítimo no es una fórmula.
