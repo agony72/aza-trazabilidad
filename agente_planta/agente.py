@@ -63,9 +63,7 @@ def hora_local(momento: datetime | None = None) -> datetime:
     return (momento or datetime.now()).astimezone()
 
 
-# ---------------------------------------------------------------------------
 # Configuración
-# ---------------------------------------------------------------------------
 
 
 def cargar_env(ruta: Path) -> None:
@@ -95,9 +93,7 @@ class Config:
             sys.exit("AZA_API_URL debe usar HTTPS (se admite http:// solo hacia localhost).")
 
 
-# ---------------------------------------------------------------------------
 # Cola local
-# ---------------------------------------------------------------------------
 
 
 class Cola:
@@ -235,9 +231,7 @@ class Cola:
         return valor
 
 
-# ---------------------------------------------------------------------------
 # Cliente HTTP
-# ---------------------------------------------------------------------------
 
 
 class ErrorTransitorio(Exception):
@@ -315,9 +309,7 @@ class Cliente:
             log.info("Evidencia de la inspección %s no registrada: %s", inspeccion_id, error)
 
 
-# ---------------------------------------------------------------------------
 # Ciclo de envío
-# ---------------------------------------------------------------------------
 
 
 class Despachador:
@@ -407,9 +399,7 @@ class Despachador:
             log.debug("Latido no enviado: %s", error)
 
 
-# ---------------------------------------------------------------------------
 # Fuentes de resultados
-# ---------------------------------------------------------------------------
 
 
 def imagen_simulada(angulo: float, minimo: float, maximo: float, ancho: int = 400, alto: int = 300) -> bytes:

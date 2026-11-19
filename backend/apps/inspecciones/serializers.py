@@ -93,9 +93,7 @@ class InspeccionDetalleSerializer(InspeccionSerializer):
         return {"disponible": False, "mensaje": "La inspección no tiene evidencia visual asociada"}
 
 
-# ---------------------------------------------------------------------------
 # Ingesta desde el sistema de captura
-# ---------------------------------------------------------------------------
 
 
 def campo_obligatorio(campo: str) -> dict:
