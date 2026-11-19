@@ -40,7 +40,7 @@ No usamos textos completos en mayúscula ni más de tres grosores de letra.
 |----------|--------------|------------|----------|
 | `--fondo` | `#0e1013` | `#f5f6f7` | Fondo de la aplicación |
 | `--superficie` | `#15181c` | `#ffffff` | Tarjetas, menú y paneles |
-| `--texto` / `--texto-2` / `--texto-3` | `#e6e8eb` / `#a3aab2` / `#868e98` | `#15181c` / `#4b535d` / `#69717b` | Texto principal, secundario y tenue |
+| `--texto` / `--texto-2` / `--texto-3` | `#e6e8eb` / `#a3aab2` / `#868e98` | `#15181c` / `#4b535d` / `#656d77` | Texto principal, secundario y tenue |
 | `--acento` | `#5b9ce0` | `#1f6fb2` | Botones, selección y foco |
 | `--ok` | `#3fb27f` | `#17784a` | Aprobado |
 | `--mal` | `#ec5f57` | `#c1342c` | Rechazado o peligro |
@@ -48,8 +48,11 @@ No usamos textos completos en mayúscula ni más de tres grosores de letra.
 | `--neutro` | `#8b939c` | `#5c6570` | Sin receta |
 
 Todos los textos, incluso el tenue de 12 px, tienen un contraste de al menos 4,5 a 1 con
-su fondo, que es lo que pide el nivel AA de WCAG 2.1. Lo comprobamos calculándolo; por
-eso aclaramos el gris tenue del tema grafito, que antes quedaba en 4,2 a 1.
+su fondo, que es lo que pide el nivel AA de WCAG 2.1. Primero lo calculamos a mano y por
+eso aclaramos el gris tenue del tema grafito, que quedaba en 4,2 a 1. Ahora lo revisa una
+prueba automática (`frontend/src/estilos/contraste.test.ts`) que lee los colores de
+`tokens.css`; la primera vez que corrió encontró el gris tenue del tema claro en 4,37 a 1
+sobre `--superficie-3`, y lo oscurecimos a `#656d77`.
 
 ## Espacios y formas
 
