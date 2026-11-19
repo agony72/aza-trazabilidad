@@ -72,6 +72,7 @@ def inspecciones_evaluadas_con(version: VersionReceta) -> int:
 def crear_nueva_version(*, receta: Receta, limite_min, limite_max, autor, request=None) -> VersionReceta:
     """Cierra la versión vigente y abre una nueva en una sola transacción."""
     validar_limites(limite_min, limite_max)
+    # Se bloquea la fila para que dos administradores no creen la misma versión al mismo tiempo.
     receta = Receta.objects.select_for_update().get(pk=receta.pk)
     if not receta.activa:
         raise ErrorNegocio("La receta está desactivada: reactívela antes de crear una versión.", "receta_inactiva")
@@ -81,6 +82,7 @@ def crear_nueva_version(*, receta: Receta, limite_min, limite_max, autor, reques
     if anterior is not None:
         anterior.vigente_hasta = ahora
         anterior.save(update_fields=["vigente_hasta"])
+    # El número sigue al último, aunque la versión anterior ya esté cerrada.
     ultimo_numero = receta.versiones.order_by("-numero_version").values_list("numero_version", flat=True).first() or 0
 
     nueva = VersionReceta.objects.create(
@@ -105,6 +107,7 @@ def crear_nueva_version(*, receta: Receta, limite_min, limite_max, autor, reques
 
 @transaction.atomic
 def cambiar_estado_receta(*, receta: Receta, activa: bool, autor, request=None) -> Receta:
+    # Si ya está en ese estado no se hace nada, así la bitácora no se llena de entradas repetidas.
     if receta.activa == activa:
         return receta
     receta.activa = activa

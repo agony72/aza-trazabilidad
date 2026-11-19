@@ -34,13 +34,16 @@ def aplicar(ahora=None, *, simular: bool = False) -> ResumenRetencion:
     )
     con_operador = Inspeccion.objects.filter(fecha_hora__lt=limite_operador, operador__isnull=False)
 
+    # Con simular solo se cuenta lo que se borraría, para revisarlo antes de correrlo de verdad.
     if simular:
         return ResumenRetencion(vencidas.count(), con_operador.count())
 
     eliminadas = 0
+    # Se recorre de a 500 para no cargar en memoria todas las inspecciones vencidas.
     for inspeccion in vencidas.iterator(chunk_size=500):
         evidencia.eliminar_por_retencion(inspeccion)
         eliminadas += 1
+    # Solo se quita el nombre del operador; el resultado de la inspección se mantiene.
     desvinculados = con_operador.aplicar_retencion(operador=None)
 
     if eliminadas or desvinculados:
