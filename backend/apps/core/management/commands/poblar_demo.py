@@ -173,7 +173,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def crear_equipo(admin):
-        equipo, _ = EquipoCaptura.objects.get_or_create(
+        equipo, creado = EquipoCaptura.objects.get_or_create(
             nombre="Línea 1 · formador de espiras",
             defaults={"descripcion": "Equipo industrial con APP-AZA y cámara de 1.660 cuadros por segundo"},
         )

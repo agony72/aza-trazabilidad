@@ -17,7 +17,7 @@ def test_vista_sin_inspecciones_muestra_el_mensaje_literal(cliente_de, usuarios,
 
 def test_tres_rechazos_seguidos_activan_la_alerta_hasta_un_aprobado(cliente_de, usuarios, ingresar):
     operador = cliente_de(usuarios[CodigoRol.OPERADOR])
-    for _ in range(3):
+    for vuelta in range(3):
         ingresar(angulo_salida="200")
     vigente = operador.get("/api/v1/monitoreo/vigente/").data
     assert vigente["rechazos_consecutivos"] == 3
@@ -35,7 +35,7 @@ def test_tres_rechazos_seguidos_activan_la_alerta_hasta_un_aprobado(cliente_de, 
 
 
 def test_tendencia_limitada_a_veinte_en_orden_cronologico(cliente_de, usuarios, ingresar):
-    for _ in range(23):
+    for vuelta in range(23):
         ingresar(angulo_salida="180")
     datos = cliente_de(usuarios[CodigoRol.OPERADOR]).get("/api/v1/monitoreo/vigente/").data
     assert datos["cantidad_tendencia"] == 20
@@ -67,7 +67,7 @@ def test_indicadores_con_pocos_datos_no_informan_un_valor_enganoso(cliente_de, u
 
 
 def test_indicadores_nunca_se_agrupan_por_persona(cliente_de, usuarios, ingresar):
-    for _ in range(6):
+    for vuelta in range(6):
         ingresar(operador=usuarios[CodigoRol.OPERADOR].username)
     texto = str(cliente_de(usuarios[CodigoRol.SUPERVISOR]).get("/api/v1/indicadores/").data)
     assert "operador" not in texto.lower()

@@ -129,6 +129,6 @@ def momentos(desde: datetime, cantidad: int, minutos_promedio: float, semilla: i
     """Marcas de tiempo crecientes con separación irregular entre batches."""
     azar = random.Random(semilla)
     actual = desde
-    for _ in range(cantidad):
+    for numero in range(cantidad):
         actual += timedelta(minutes=max(2.0, azar.gauss(minutos_promedio, minutos_promedio * 0.3)))
         yield actual.replace(microsecond=0)

@@ -62,5 +62,5 @@ def test_sin_sesion_ninguna_ruta_entrega_datos(lote):
     from rest_framework.test import APIClient
 
     cliente = APIClient()
-    for ruta, _ in RUTAS:
+    for ruta, perfiles in RUTAS:
         assert cliente.get(ruta).status_code == 401, ruta
