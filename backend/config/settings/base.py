@@ -48,6 +48,7 @@ PROYECTO_APPS = [
     "apps.calidad",
     "apps.alarmas",
     "apps.monitoreo",
+    "apps.demo",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + TERCEROS_APPS + PROYECTO_APPS
