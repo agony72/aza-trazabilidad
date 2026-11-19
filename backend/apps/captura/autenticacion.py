@@ -25,11 +25,13 @@ class CredencialServicioAutenticacion(BaseAuthentication):
     def authenticate(self, request):
         cabecera = request.headers.get("Authorization", "")
         esquema, espacio, clave = cabecera.partition(" ")
+        # La cabecera esperada es «ClaveServicio <clave>»; cualquier otra cosa se rechaza y queda registrada.
         if esquema != ESQUEMA or not clave.strip():
             self.rechazar(request, "sin credencial")
         equipo = credenciales.verificar(clave.strip())
         if equipo is None:
             self.rechazar(request, "credencial inválida o revocada")
+        # Con esto el panel sabe si la planta sigue conectada aunque no esté enviando resultados.
         EquipoCaptura.objects.filter(pk=equipo.pk).update(ultimo_contacto=timezone.now())
         return PrincipalServicio(equipo), None
 

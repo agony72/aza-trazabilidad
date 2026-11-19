@@ -47,6 +47,7 @@ class ReglaAlarmaViewSet(
     capacidad = Capacidad.CONFIGURAR_ALARMAS
     serializer_class = ReglaAlarmaSerializer
     queryset = ReglaAlarma.objects.order_by("nombre")
+    # Sin DELETE a propósito: borrar una regla dejaría huérfanos sus eventos.
     http_method_names = ["get", "post", "patch"]
 
     @transaction.atomic
@@ -55,6 +56,7 @@ class ReglaAlarmaViewSet(
         registrar(Accion.ALTA, "regla_alarma", regla.pk, request=self.request, despues=valores(regla))
 
     @transaction.atomic
+    # Se guarda cómo estaba la regla antes del cambio para dejar el antes y el después en la bitácora.
     def perform_update(self, serializer):
         antes = valores(serializer.instance)
         regla = serializer.save()
@@ -93,6 +95,7 @@ class EventoViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     serializer_class = EventoSerializer
 
     def get_queryset(self):
+        # select_related trae la regla, el usuario y el lote en la misma consulta y evita una consulta por fila.
         consulta = Evento.objects.select_related("regla", "atendido_por", "inspeccion__batch__lote")
         if (atendido := self.request.query_params.get("atendido")) in {"true", "false"}:
             consulta = consulta.filter(atendido=atendido == "true")
