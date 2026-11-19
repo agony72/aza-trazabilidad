@@ -23,7 +23,7 @@ Equipo: Mauricio Contreras, Daniel del Real y Matías Sáenz.
 
 Hace falta tener instalado:
 
-- Python 3.11 o superior (<https://www.python.org>, marcando «Add python.exe to PATH»).
+- Python 3.12 o superior (<https://www.python.org>, marcando «Add python.exe to PATH»).
 - Node.js 20.19 o superior (<https://nodejs.org>, versión LTS).
 
 PostgreSQL es opcional. Sin él, el prototipo usa SQLite y funciona igual para probarlo.
@@ -90,7 +90,7 @@ si se quieren correr a mano, están en `base_de_datos/postgresql/`.
 | `backend/` | La API en Django: recibe los datos de la planta, aplica las reglas y guarda en la base de datos. |
 | `agente_planta/` | Programa pequeño que va en el PC de la planta, al lado de la cámara. Toma cada resultado y lo envía al servidor. Si se corta internet, los guarda y los manda después. |
 | `base_de_datos/postgresql/` | Scripts SQL separados: tablas, llaves, índices, triggers, datos de prueba y consultas. |
-| `docs/` | Decisiones del proyecto, seguridad, guía de estilos, análisis del sistema de la cámara y planificación. |
+| `docs/` | Decisiones del proyecto, seguridad, guía de estilos y análisis del sistema de la cámara. |
 
 El backend está dividido en módulos, uno por tema:
 
@@ -147,13 +147,15 @@ npm test
 
 | Qué se probó | Resultado |
 |--------------|-----------|
-| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 194 aprobadas sobre PostgreSQL 18, 83 % del código cubierto |
-| Prueba de volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | El 95 % de las consultas respondió en 44 ms o menos (la meta era 2 s). Se midió con SQLite; falta repetirla con PostgreSQL |
-| Pruebas del frontend | 25 aprobadas. Cubren formatos, claves, el cliente de la API, la explicación del veredicto, el inicio de sesión y que el foco no salte dentro de los diálogos. Faltan pruebas de las demás pantallas |
-| Prueba de carga con Locust (`pruebas_carga/locustfile.py`, leer primero las notas del archivo) | Se probó el script con 12 usuarios durante 30 s, sin errores, en el servidor de desarrollo. Falta la prueba formal en el servidor de producción |
-| Revisión de estilo y seguridad del código (`ruff check apps config`, `npm run lint`) | Sin observaciones |
-| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna |
-| Revisión con SonarQube (`sonar-project.properties`) | Pendiente |
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 201 aprobadas sobre PostgreSQL, 83 % del código cubierto y 100 % de la regla del veredicto |
+| Pruebas del agente de planta (`pytest ../agente_planta`) | 8 aprobadas: cortes de red, reintentos, orden, duplicados, reinicio y cola llena |
+| Pruebas del frontend | 91 aprobadas. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos |
+| Volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | p95 de 195 ms sobre PostgreSQL (la meta es 2 s) |
+| Carga con Locust: 10 usuarios durante 2 minutos | 0 errores; ingesta sobre 2 resultados por segundo con p95 bajo 200 ms |
+| Estrés con Locust: 80 usuarios durante 3 minutos | 0 errores a unas 35 solicitudes por segundo, después de quitar las conexiones persistentes en desarrollo |
+| Revisión de estilo y seguridad del código (`ruff check`, `npm run lint`, `npm run typecheck`) | Sin observaciones |
+| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna (Pillow se actualizó a 13.0.0) |
+| Especificación OpenAPI (`manage.py spectacular --validate --fail-on-warn`) | Sin errores |
 
 La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el prototipo
 corriendo. Incluye la ruta que usa la planta para enviar los resultados.
@@ -177,11 +179,15 @@ Usamos Crystal Clear. En el repositorio eso se traduce en:
   request que revisa otro integrante.
 - Una tarea está terminada cuando la revisó otro integrante, las pruebas pasan y cumple
   los criterios de aceptación de su historia de usuario.
-- Los mensajes de commit van en español y en imperativo, por ejemplo
+- Los mensajes de commit van en español, en presente y con un solo tema, por ejemplo
   `Agrega exportación del expediente`.
+- Las ramas llevan un prefijo según el tipo de cambio: `feat/`, `fix/`, `perf/`, `test/`,
+  `docs/` o `ci/`.
+- Cada pull request pasa por GitHub Actions (`.github/workflows/ci.yml`): ruff, ESLint,
+  TypeScript, las pruebas del backend sobre PostgreSQL, las del agente y del frontend, la
+  especificación OpenAPI y pip-audit. Si algo falla, no se fusiona.
 
-Responsables por módulo (también están en `.github/CODEOWNERS`, así GitHub pide la
-revisión de la persona que corresponde):
+Responsables por módulo:
 
 | Integrante | Módulos |
 |------------|---------|
