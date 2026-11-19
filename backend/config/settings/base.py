@@ -18,9 +18,7 @@ SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 
-# ---------------------------------------------------------------------------
 # Aplicaciones
-# ---------------------------------------------------------------------------
 DJANGO_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -88,12 +86,10 @@ TEMPLATES = [
     },
 ]
 
-# ---------------------------------------------------------------------------
 # Base de datos
 # PostgreSQL es el motor de referencia. SQLite queda solo para desarrollo
 # rápido sin servicios externos; las reglas propias de PostgreSQL (triggers de
 # inmutabilidad, índice GIN sobre las métricas) se instalan solo en PostgreSQL.
-# ---------------------------------------------------------------------------
 DB_MOTOR = env("DB_MOTOR", "postgresql")
 
 if DB_MOTOR == "postgresql":
@@ -123,9 +119,7 @@ else:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# ---------------------------------------------------------------------------
 # Autenticación
-# ---------------------------------------------------------------------------
 AUTH_USER_MODEL = "cuentas.Usuario"
 
 # Argon2id primero: es el algoritmo recomendado por OWASP para claves.
@@ -175,9 +169,7 @@ CSRF_COOKIE_NAME = "aza_csrftoken"
 CSRF_HEADER_NAME = "HTTP_X_CSRFTOKEN"
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 
-# ---------------------------------------------------------------------------
 # Cabeceras de seguridad (OWASP A05)
-# ---------------------------------------------------------------------------
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
@@ -198,9 +190,7 @@ CONTENT_SECURITY_POLICY = {
     },
 }
 
-# ---------------------------------------------------------------------------
 # Django REST Framework
-# ---------------------------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.cuentas.autenticacion.SesionAutenticacion",
@@ -250,20 +240,16 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {"ConfianzaEnum": "apps.inspecciones.dominio.Confianza"},
 }
 
-# ---------------------------------------------------------------------------
 # Internacionalización
-# ---------------------------------------------------------------------------
 LANGUAGE_CODE = "es-cl"
 TIME_ZONE = "America/Santiago"
 USE_I18N = True
 USE_TZ = True
 
-# ---------------------------------------------------------------------------
 # Archivos estáticos y evidencia visual
 # La evidencia nunca se sirve como archivo público: se entrega a través de
 # una vista autenticada (desarrollo) o de un enlace firmado de corta duración
 # (almacenamiento S3/MinIO en producción).
-# ---------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
@@ -305,10 +291,8 @@ EVIDENCIA_TAMANO_MAXIMO_BYTES = env_int("EVIDENCIA_TAMANO_MAXIMO_BYTES", 5 * 102
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 
-# ---------------------------------------------------------------------------
 # Parámetros del negocio
 # Las cifras marcadas como supuesto deben confirmarse con la empresa.
-# ---------------------------------------------------------------------------
 AZA = {
     # Supuesto: tres turnos de 8 horas. Hora de inicio de cada turno.
     "TURNOS": [("A", "07:00"), ("B", "15:00"), ("C", "23:00")],
@@ -333,9 +317,7 @@ AZA = {
 # real del cliente sin aceptar cabeceras X-Forwarded-For falsificadas.
 PROXIES_CONFIABLES = env_int("PROXIES_CONFIABLES", 0)
 
-# ---------------------------------------------------------------------------
 # Registros estructurados: JSON, sin datos personales.
-# ---------------------------------------------------------------------------
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

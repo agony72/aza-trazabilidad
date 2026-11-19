@@ -112,7 +112,6 @@ function Ejecutar([string]$descripcion, [scriptblock]$bloque) {
     if ($LASTEXITCODE -ne 0) { Fallar "Falló: $descripcion. Revise el mensaje de arriba." }
 }
 
-# ---------------------------------------------------------------------------
 Paso "Revisando lo necesario"
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     Fallar "Falta Node.js 20.19 o superior. Descárguelo desde https://nodejs.org (versión LTS) y vuelva a ejecutar."
@@ -124,7 +123,6 @@ if ($partesNode[0] -lt 20 -or ($partesNode[0] -eq 20 -and $partesNode[1] -lt 19)
 }
 Write-Host "Node.js $versionNode"
 
-# ---------------------------------------------------------------------------
 Paso "Backend: entorno de Python y librerías"
 $marcaPython = Join-Path $backend ".venv\instalado.txt"
 $requisitos = Join-Path $backend "requirements.txt"
@@ -159,7 +157,6 @@ if (-not (Test-Path $archivoEnv)) {
     Write-Host "Se creó backend\.env a partir del ejemplo: usa SQLite, sin instalar nada más." -ForegroundColor Yellow
 }
 
-# ---------------------------------------------------------------------------
 Paso "Base de datos"
 $config = LeerEnv $archivoEnv
 $motor = if ($config.ContainsKey("DB_MOTOR")) { $config["DB_MOTOR"] } else { "sqlite" }
@@ -219,7 +216,6 @@ try {
     Pop-Location
 }
 
-# ---------------------------------------------------------------------------
 Paso "Frontend: librerías de Node"
 $marcaNode = Join-Path $frontend "node_modules\.package-lock.json"
 $bloqueo = Join-Path $frontend "package-lock.json"
@@ -231,7 +227,6 @@ if (-not (Test-Path $marcaNode) -or (Get-Item $bloqueo).LastWriteTime -gt (Get-I
     Write-Host "Librerías al día."
 }
 
-# ---------------------------------------------------------------------------
 Paso "Iniciando el prototipo"
 function AbrirVentana([string]$titulo, [string]$carpeta, [string]$comando) {
     Start-Process powershell -WorkingDirectory $carpeta -ArgumentList @(
