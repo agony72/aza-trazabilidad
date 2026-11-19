@@ -66,9 +66,11 @@ def revocar(equipo: EquipoCaptura, *, autor=None, request=None) -> None:
 def verificar(clave: str) -> EquipoCaptura | None:
     """Devuelve el equipo dueño de la clave, o None si no es válida."""
     partes = clave.split("_", 2)
-    if len(partes) != 3 or partes[0] != PREFIJO_FORMATO:
+    if len(partes) != 3:
         return None
-    marca, prefijo, secreto = partes
+    formato, prefijo, secreto = partes
+    if formato != PREFIJO_FORMATO:
+        return None
     equipo = EquipoCaptura.objects.filter(prefijo_clave=prefijo, activo=True).first()
     if equipo is None or not equipo.hash_clave:
         # Se calcula igual un hash para no revelar por tiempo si el prefijo existe.
