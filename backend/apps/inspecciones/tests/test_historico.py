@@ -1,6 +1,7 @@
 """Consulta histórica, exportación y resistencia a inyección."""
 
 from datetime import timedelta
+from decimal import Decimal
 
 import pytest
 from django.utils import timezone
@@ -94,6 +95,12 @@ def test_las_celdas_que_parecen_formulas_se_neutralizan(valor):
 
 def test_un_numero_negativo_no_se_altera():
     assert celda_segura("-12.5") == "-12.5"
+
+
+@pytest.mark.parametrize(("valor", "esperado"), [(Decimal("99.43"), "99,43"), (Decimal("-1.50"), "-1,50"), (85, "85")])
+def test_los_numeros_salen_con_coma_decimal_para_excel_en_chile(valor, esperado):
+    # El archivo usa «;» como separador para Excel con configuración chilena, que lee la coma como decimal.
+    assert celda_segura(valor) == esperado
 
 
 def test_detalle_muestra_limites_aplicados_y_observaciones(usuarios, cliente_de, ingresar):
