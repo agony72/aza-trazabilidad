@@ -1,4 +1,3 @@
--- =============================================================================
 -- 01 · Creación de tablas — Sistema de Monitoreo y Trazabilidad (Aceros AZA)
 -- Motor: PostgreSQL 16. Ejecutar en orden: 01 → 02 → 03 → 04 → 05 (→ 06 datos).
 --
@@ -7,7 +6,6 @@
 -- La aplicación crea este mismo esquema con las migraciones de Django; estos
 -- scripts son su equivalente para revisión y administración (HeidiSQL, psql).
 -- Django agrega además sus tablas internas (sesiones, permisos, django-axes).
--- =============================================================================
 
 -- Perfiles de acceso (ROL)
 CREATE TABLE rol (

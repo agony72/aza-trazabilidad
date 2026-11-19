@@ -1,12 +1,10 @@
--- =============================================================================
 -- 05 · Inmutabilidad en la base de datos
 --
 -- La aplicación ya impide editar o borrar, pero un registro de calidad debe
 -- resistir también a quien se conecta por fuera de ella. Estos triggers
 -- hacen que PostgreSQL rechace la operación.
--- =============================================================================
 
--- ---------- Auditoría y observaciones: solo inserción ----------
+-- Auditoría y observaciones: solo inserción
 CREATE OR REPLACE FUNCTION solo_anexado() RETURNS trigger AS $$
 BEGIN
     RAISE EXCEPTION 'La tabla % es de solo anexado: % no permitido', TG_TABLE_NAME, TG_OP
@@ -22,7 +20,7 @@ CREATE TRIGGER observacion_solo_anexado_trg
     BEFORE UPDATE OR DELETE ON observacion
     FOR EACH ROW EXECUTE FUNCTION solo_anexado();
 
--- ---------- Inspección: medición inmutable; retención en un solo sentido ----------
+-- Inspección: medición inmutable; retención en un solo sentido
 -- Solo tres columnas pueden cambiar, y solo hacia adelante:
 --   uri_evidencia           de NULL a valor (la imagen se registra una vez)
 --   evidencia_eliminada_en  de NULL a valor (la política de retención la borra)
@@ -69,7 +67,7 @@ CREATE TRIGGER inspeccion_inmutable_trg
     BEFORE UPDATE OR DELETE ON inspeccion
     FOR EACH ROW EXECUTE FUNCTION inspeccion_inmutable();
 
--- ---------- Mínimo privilegio para el usuario de la aplicación ----------
+-- Mínimo privilegio para el usuario de la aplicación
 -- La aplicación se conecta con aza_app, que no puede borrar inspecciones,
 -- observaciones ni auditoría ni siquiera desactivando los triggers.
 -- (Ejecutar como superusuario; requiere que el rol aza_app exista.)

@@ -1,4 +1,3 @@
--- =============================================================================
 -- 07 · Consultas de ejemplo: datos estructurados y semiestructurados
 --
 -- Estructurado     → tablas con columnas tipadas (lote, receta, inspección).
@@ -6,7 +5,6 @@
 --                    la cámara, consultable por cualquiera de sus claves.
 -- No estructurado  → la imagen diagnóstica vive en MinIO/S3; la tabla guarda
 --                    solo su referencia (uri_evidencia).
--- =============================================================================
 
 -- 1. Expediente de lote: todas sus inspecciones con la tolerancia que regía
 SELECT i.fecha_hora, b.numero_gatillo, i.angulo_salida, i.estado,
