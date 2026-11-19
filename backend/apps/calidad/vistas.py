@@ -1,10 +1,12 @@
-"""Expediente de lote."""
+"""Expediente de lote y observaciones de una inspección."""
 
 from django.db.models import Count, Prefetch, Q
 from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
+from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -18,7 +20,7 @@ from apps.core.excepciones import ErrorNegocio
 from apps.core.permisos import Capacidad, TieneCapacidad
 from apps.inspecciones.dominio import Estado
 from apps.inspecciones.models import Inspeccion
-from apps.inspecciones.serializers import InspeccionDetalleSerializer
+from apps.inspecciones.serializers import InspeccionDetalleSerializer, ObservacionSerializer
 from apps.produccion.models import Lote
 
 MSG_LOTE_INEXISTENTE = "No existe un lote con ese código"
@@ -173,3 +175,35 @@ class RegistrarImpresionVista(APIView):
             detalle="Impresión del expediente de lote",
         )
         return Response(status=204)
+
+
+class ObservacionesInspeccionVista(APIView):
+    """Observaciones de una inspección. Se anexan sin alterar el registro original."""
+
+    permission_classes = [TieneCapacidad]
+    capacidades = {"GET": Capacidad.DETALLE_INSPECCION, "POST": Capacidad.REGISTRAR_OBSERVACION}
+
+    @extend_schema(summary="Observaciones de una inspección", responses={200: ObservacionSerializer(many=True)})
+    def get(self, request, pk, version=None):
+        inspeccion = get_object_or_404(Inspeccion, pk=pk)
+        observaciones = inspeccion.observaciones.select_related("autor")
+        return Response(ObservacionSerializer(observaciones, many=True).data)
+
+    @extend_schema(
+        summary="Registrar una observación", request=ObservacionSerializer, responses={201: ObservacionSerializer}
+    )
+    def post(self, request, pk, version=None):
+        inspeccion = get_object_or_404(Inspeccion, pk=pk)
+        entrada = ObservacionSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        observacion = Observacion.objects.create(
+            inspeccion=inspeccion, autor=request.user, texto=entrada.validated_data["texto"]
+        )
+        registrar(
+            Accion.ALTA,
+            "observacion",
+            observacion.pk,
+            request=request,
+            despues={"inspeccion": inspeccion.pk, "texto": observacion.texto},
+        )
+        return Response(ObservacionSerializer(observacion).data, status=status.HTTP_201_CREATED)

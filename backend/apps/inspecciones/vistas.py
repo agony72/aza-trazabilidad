@@ -1,6 +1,5 @@
-"""API de consulta de inspecciones: histórico, detalle, exportación y observaciones."""
+"""API de consulta de inspecciones: histórico, detalle, exportación e imagen de evidencia."""
 
-from django.db.models import Prefetch
 from django.http import FileResponse, HttpResponse, HttpResponseRedirect
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
@@ -8,20 +7,14 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
-from apps.alarmas.models import Evento
 from apps.auditoria.models import Accion
 from apps.auditoria.servicios import registrar
-from apps.calidad.models import Observacion
 from apps.core.csv_seguro import generar_csv
 from apps.core.excepciones import ErrorNegocio
 from apps.core.permisos import Capacidad, TieneCapacidad
 from apps.inspecciones import consultas, evidencia
 from apps.inspecciones.models import Inspeccion
-from apps.inspecciones.serializers import (
-    InspeccionDetalleSerializer,
-    InspeccionSerializer,
-    ObservacionSerializer,
-)
+from apps.inspecciones.serializers import InspeccionDetalleSerializer, InspeccionSerializer
 
 LIMITE_EXPORTACION = 50_000
 
@@ -42,16 +35,12 @@ class InspeccionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
             "retrieve": {"GET": Capacidad.DETALLE_INSPECCION},
             "exportar": {"GET": Capacidad.EXPORTAR},
             "imagen": {"GET": Capacidad.DETALLE_INSPECCION},
-            "observaciones": {"GET": Capacidad.DETALLE_INSPECCION, "POST": Capacidad.REGISTRAR_OBSERVACION},
         }.get(self.action, {})
 
     def get_queryset(self):
         return Inspeccion.objects.select_related(
             "batch__lote__receta", "version_receta", "operador", "equipo"
-        ).prefetch_related(
-            Prefetch("observaciones", queryset=Observacion.objects.select_related("autor")),
-            Prefetch("eventos", queryset=Evento.objects.order_by("fecha_hora")),
-        )
+        ).prefetch_related("observaciones__autor", "eventos")
 
     def list(self, request, *args, **kwargs):
         consulta, filtros, por_defecto = consultas.filtrar(request.query_params)
@@ -141,23 +130,3 @@ class InspeccionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
         respuesta["Content-Disposition"] = f'inline; filename="inspeccion-{inspeccion.pk}.png"'
         respuesta["Cache-Control"] = "private, no-store"
         return respuesta
-
-    @action(detail=True, methods=["get", "post"])
-    def observaciones(self, request, pk=None, version=None):
-        """Anexa un comentario sin alterar la inspección."""
-        inspeccion = self.get_object()
-        if request.method == "GET":
-            return Response(ObservacionSerializer(inspeccion.observaciones.all(), many=True).data)
-        entrada = ObservacionSerializer(data=request.data)
-        entrada.is_valid(raise_exception=True)
-        observacion = Observacion.objects.create(
-            inspeccion=inspeccion, autor=request.user, texto=entrada.validated_data["texto"]
-        )
-        registrar(
-            Accion.ALTA,
-            "observacion",
-            observacion.pk,
-            request=request,
-            despues={"inspeccion": inspeccion.pk, "texto": observacion.texto},
-        )
-        return Response(ObservacionSerializer(observacion).data, status=status.HTTP_201_CREATED)

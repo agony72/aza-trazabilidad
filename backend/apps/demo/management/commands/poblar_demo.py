@@ -173,10 +173,10 @@ class Command(BaseCommand):
 
     @staticmethod
     def crear_equipo(admin):
-        equipo, creado = EquipoCaptura.objects.get_or_create(
+        equipo = EquipoCaptura.objects.get_or_create(
             nombre="Línea 1 · formador de espiras",
             defaults={"descripcion": "Equipo industrial con APP-AZA y cámara de 1.660 cuadros por segundo"},
-        )
+        )[0]
         clave = credenciales.emitir_clave(equipo, autor=admin)
         EquipoCaptura.objects.filter(pk=equipo.pk).update(
             capacidad_cola=5000, pendientes_envio=0, version_agente="1.0.0", ultimo_contacto=timezone.now()

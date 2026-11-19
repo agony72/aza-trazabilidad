@@ -9,6 +9,7 @@ tiene. Así los permisos están en un solo lugar (se prueban en tests/test_permi
 from rest_framework.permissions import BasePermission
 
 from apps.core.roles import CodigoRol
+from apps.core.senales import acceso_denegado
 
 OP = CodigoRol.OPERADOR
 SUP = CodigoRol.SUPERVISOR
@@ -97,10 +98,8 @@ class TieneCapacidad(BasePermission):
             return False
         permitido = puede(request.user, capacidad)
         if not permitido and getattr(request.user, "is_authenticated", False):
-            # El intento de acceso no autorizado queda registrado.
-            from apps.auditoria.servicios import registrar_acceso_denegado
-
-            registrar_acceso_denegado(request, capacidad)
+            # La bitácora escucha esta señal y deja registrado el intento.
+            acceso_denegado.send(sender=TieneCapacidad, request=request, capacidad=capacidad)
         return permitido
 
     @staticmethod
