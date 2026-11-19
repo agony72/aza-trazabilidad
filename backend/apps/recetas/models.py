@@ -45,7 +45,9 @@ class VersionReceta(models.Model):
     crea una nueva. Lo único que cambia una vez es `vigente_hasta`.
     """
 
-    receta = models.ForeignKey(Receta, on_delete=models.PROTECT, related_name="versiones")
+    # receta_id va primero en version_receta_numero_uq y en version_receta_vigencia_idx, que ya sirven
+    # para buscar por receta; un índice solo de receta_id sería redundante.
+    receta = models.ForeignKey(Receta, on_delete=models.PROTECT, related_name="versiones", db_index=False)
     numero_version = models.PositiveSmallIntegerField()
     limite_min = models.DecimalField(
         max_digits=6,
