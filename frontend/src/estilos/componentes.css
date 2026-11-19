@@ -1,4 +1,4 @@
-/* ================= Botones ================= */
+/* Botones */
 .boton {
   display: inline-flex;
   align-items: center;
@@ -85,7 +85,7 @@
   cursor: not-allowed;
 }
 
-/* ================= Formularios ================= */
+/* Formularios */
 .campo {
   display: flex;
   flex-direction: column;
@@ -201,7 +201,7 @@ textarea.control {
   color: var(--texto);
 }
 
-/* ================= Estado de inspección ================= */
+/* Estado de inspección */
 .estado {
   display: inline-flex;
   align-items: center;
@@ -265,7 +265,7 @@ textarea.control {
   box-shadow: 0 0 0 3px var(--aviso-suave);
 }
 
-/* ================= Tarjetas ================= */
+/* Tarjetas */
 .tarjeta {
   background: var(--superficie);
   border: 1px solid var(--borde);
@@ -330,7 +330,7 @@ textarea.control {
   }
 }
 
-/* ================= Tablas ================= */
+/* Tablas */
 .tabla-contenedor {
   overflow-x: auto;
 }
@@ -389,7 +389,7 @@ textarea.control {
   white-space: nowrap;
 }
 
-/* ================= Avisos ================= */
+/* Avisos */
 .aviso {
   display: flex;
   align-items: flex-start;
@@ -438,7 +438,7 @@ textarea.control {
   color: var(--ok);
 }
 
-/* ================= Vacío y carga ================= */
+/* Vacío y carga */
 .vacio {
   display: flex;
   flex-direction: column;
@@ -477,7 +477,7 @@ textarea.control {
   }
 }
 
-/* ================= Capas: diálogo y panel lateral ================= */
+/* Capas: diálogo y panel lateral */
 .velo {
   position: fixed;
   inset: 0;
@@ -594,7 +594,7 @@ textarea.control {
   margin-bottom: var(--e-3);
 }
 
-/* ================= Notificaciones ================= */
+/* Notificaciones */
 .notificaciones {
   position: fixed;
   right: var(--e-6);
@@ -626,7 +626,7 @@ textarea.control {
   color: var(--mal);
 }
 
-/* ================= Paginación ================= */
+/* Paginación */
 .paginacion {
   display: flex;
   align-items: center;
@@ -643,7 +643,7 @@ textarea.control {
   gap: var(--e-2);
 }
 
-/* ================= Gráficos ================= */
+/* Gráficos */
 .grafico {
   position: relative;
   width: 100%;
@@ -741,7 +741,7 @@ textarea.control {
   font-weight: var(--p-medio);
 }
 
-/* ================= Menú desplegable ================= */
+/* Menú desplegable */
 .desplegable {
   position: relative;
 }
@@ -818,7 +818,7 @@ textarea.control {
   height: 16px;
 }
 
-/* ================= Maestro y detalle ================= */
+/* Maestro y detalle */
 .maestro-detalle {
   display: grid;
   grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);

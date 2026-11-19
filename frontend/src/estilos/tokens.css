@@ -51,7 +51,7 @@
   --medio: 200ms;
 }
 
-/* ---------- Tema grafito (por defecto) ---------- */
+/* Tema grafito (por defecto) */
 :root,
 [data-tema="oscuro"] {
   color-scheme: dark;
@@ -85,7 +85,7 @@
   --velo: rgb(5 6 8 / 60%);
 }
 
-/* ---------- Tema claro ---------- */
+/* Tema claro */
 [data-tema="claro"] {
   color-scheme: light;
   --fondo: #f5f6f7;
