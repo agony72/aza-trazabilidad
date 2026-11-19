@@ -8,9 +8,15 @@ os.environ.setdefault("DJANGO_SECRET_KEY", "solo-desarrollo-no-usar-en-produccio
 os.environ.setdefault("DB_MOTOR", "sqlite")
 
 from config.settings.base import *  # noqa: E402,F403
-from config.settings.base import REST_FRAMEWORK  # noqa: E402
+from config.settings.base import DATABASES, REST_FRAMEWORK  # noqa: E402
+from config.settings.entorno import env_int  # noqa: E402
 
 DEBUG = True
+
+# runserver atiende cada solicitud en un hilo nuevo. Con conexiones persistentes cada hilo deja
+# la suya abierta 60 s, y en la prueba de estrés PostgreSQL se quedó sin conexiones con 80 usuarios.
+# En producción Gunicorn usa un número fijo de procesos y ahí sí conviene reutilizarlas.
+DATABASES["default"]["CONN_MAX_AGE"] = env_int("DB_CONN_MAX_AGE", 0)
 
 # El frontend de Vite corre en otro puerto y reenvía /api al backend, así que
 # para el navegador todo es el mismo origen. Se aceptan igual ambos orígenes.
