@@ -85,9 +85,11 @@ export function Historico() {
       <CabeceraPagina
         titulo="Histórico de inspecciones"
         descripcion={
-          datos?.filtro_por_defecto
-            ? "Sin filtros se muestran los últimos 7 días."
-            : `${datos?.total.toLocaleString("es-CL") ?? "…"} inspecciones con los filtros aplicados.`
+          errorFechas
+            ? "Revise el rango de fechas para ver resultados."
+            : datos?.filtro_por_defecto
+              ? "Sin filtros se muestran los últimos 7 días."
+              : `${datos?.total.toLocaleString("es-CL") ?? "…"} inspecciones con los filtros aplicados.`
         }
         acciones={
           puede("exportar") && (
@@ -167,7 +169,12 @@ export function Historico() {
         </div>
 
         <MensajeError error={consulta.error} />
-        {consulta.isPending ? (
+        {/* Con el rango de fechas al revés la consulta no se envía; sin esto quedaba cargando para siempre. */}
+        {errorFechas ? (
+          <Vacio icono={SearchX} titulo="El rango de fechas no es válido">
+            Corrija las fechas de arriba y los resultados aparecen solos.
+          </Vacio>
+        ) : consulta.isPending ? (
           <Cargando filas={8} />
         ) : !datos || datos.total === 0 ? (
           <Vacio icono={SearchX} titulo="No hay inspecciones que cumplan los filtros seleccionados">
