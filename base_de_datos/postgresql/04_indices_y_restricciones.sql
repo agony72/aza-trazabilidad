@@ -67,3 +67,17 @@ CREATE INDEX evento_atendido_idx          ON evento (atendido);
 CREATE INDEX auditoria_entidad_fecha_idx  ON auditoria (entidad, fecha_hora);
 CREATE INDEX auditoria_usuario_fecha_idx  ON auditoria (usuario_id, fecha_hora);
 CREATE INDEX auditoria_accion_idx         ON auditoria (accion);
+
+-- Índices de llaves foráneas. PostgreSQL no los crea solo y sin ellos cada
+-- JOIN o validación de la FK recorre la tabla completa. Las FK que ya son la
+-- primera columna de otro índice (batch_lote_idx, inspeccion_batch_uq,
+-- version_receta_numero_uq, auditoria_usuario_fecha_idx) no necesitan uno propio.
+CREATE INDEX version_receta_autor_idx     ON version_receta (autor_id);
+CREATE INDEX lote_receta_idx              ON lote (receta_id);
+CREATE INDEX lote_creado_por_idx          ON lote (creado_por_id);
+CREATE INDEX inspeccion_operador_idx      ON inspeccion (operador_id);
+CREATE INDEX inspeccion_equipo_idx        ON inspeccion (equipo_id);
+CREATE INDEX observacion_autor_idx        ON observacion (autor_id);
+CREATE INDEX evento_inspeccion_idx        ON evento (inspeccion_id);
+CREATE INDEX evento_regla_idx             ON evento (regla_id);
+CREATE INDEX evento_atendido_por_idx      ON evento (atendido_por_id);
