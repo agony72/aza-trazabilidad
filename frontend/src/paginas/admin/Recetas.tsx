@@ -97,8 +97,11 @@ function DetalleReceta({ id, admin }: { id: number; admin: boolean }) {
   const receta = useQuery({ queryKey: ["receta", id], queryFn: () => api<Receta>(`/recetas/${id}/`) });
 
   const cambiarEstado = useMutation({
-    mutationFn: (activa: boolean) => api(`/recetas/${id}/${activa ? "reactivar" : "desactivar"}/`, { metodo: "POST" }),
-    onSuccess: (_, activa) => {
+    mutationFn: async (activa: boolean) => {
+      await api(`/recetas/${id}/${activa ? "reactivar" : "desactivar"}/`, { metodo: "POST" });
+      return activa;
+    },
+    onSuccess: (activa) => {
       notificar(activa ? "Receta reactivada" : "Receta desactivada");
       setConfirmarBaja(false);
       void clienteConsultas.invalidateQueries({ queryKey: ["recetas"] });

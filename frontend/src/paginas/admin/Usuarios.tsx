@@ -30,9 +30,11 @@ export function Usuarios() {
   const roles = useQuery({ queryKey: ["roles"], queryFn: () => api<Rol[]>("/roles/") });
 
   const cambiarEstado = useMutation({
-    mutationFn: ({ usuario, activo }: { usuario: Usuario; activo: boolean }) =>
-      api(`/usuarios/${usuario.id}/${activo ? "reactivar" : "desactivar"}/`, { metodo: "POST" }),
-    onSuccess: (_, { activo }) => {
+    mutationFn: async ({ usuario, activo }: { usuario: Usuario; activo: boolean }) => {
+      await api(`/usuarios/${usuario.id}/${activo ? "reactivar" : "desactivar"}/`, { metodo: "POST" });
+      return activo;
+    },
+    onSuccess: (activo) => {
       notificar(activo ? "Usuario reactivado" : "Usuario desactivado");
       void clienteConsultas.invalidateQueries({ queryKey: ["usuarios"] });
     },

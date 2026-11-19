@@ -32,7 +32,7 @@ export function Esqueleto({ alto = 16, ancho = "100%" }: { alto?: number; ancho?
 export function Cargando({ filas = 4 }: { filas?: number }) {
   return (
     <div className="pila" style={{ padding: 20 }} role="status" aria-label="Cargando">
-      {Array.from({ length: filas }, (_, i) => (
+      {[...Array(filas).keys()].map((i) => (
         <Esqueleto key={i} alto={14} ancho={`${90 - i * 12}%`} />
       ))}
     </div>
