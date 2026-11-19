@@ -59,7 +59,7 @@ def test_el_mensaje_de_error_no_revela_si_el_usuario_existe(crear_usuario, usuar
 def test_cinco_intentos_fallidos_bloquean_la_cuenta(crear_usuario):
     crear_usuario("operador.uno")
     cliente = cliente_con_csrf()
-    for _ in range(4):
+    for intento in range(4):
         assert cliente.post(LOGIN, {"username": "operador.uno", "password": "x"}, format="json").status_code == 400
     quinto = cliente.post(LOGIN, {"username": "operador.uno", "password": "x"}, format="json")
     assert quinto.status_code == 429

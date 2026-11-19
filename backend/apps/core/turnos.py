@@ -29,7 +29,7 @@ def inicio_del_turno(momento: datetime) -> datetime:
     candidatos = []
     for dias_atras in (0, 1):
         dia = (local - timedelta(days=dias_atras)).date()
-        for _, hora in inicios_de_turno():
+        for codigo, hora in inicios_de_turno():
             inicio = timezone.make_aware(datetime.combine(dia, hora))
             if inicio <= local:
                 candidatos.append(inicio)
@@ -37,4 +37,4 @@ def inicio_del_turno(momento: datetime) -> datetime:
 
 
 def codigos_turno() -> list[str]:
-    return [codigo for codigo, _ in inicios_de_turno()]
+    return [codigo for codigo, hora in inicios_de_turno()]

@@ -447,7 +447,7 @@ def consultar_lote(config: Config, cliente: Cliente) -> dict | None:
     """
     ruta = f"/ingesta/lotes/{config.lote}/receta-vigente/" if config.lote else "/ingesta/lote-en-curso/"
     try:
-        _, datos = cliente.json("GET", ruta)
+        estado_http, datos = cliente.json("GET", ruta)
     except ErrorPermanente as error:
         if error.codigo in {"sin_lote_en_curso", "lote_no_registrado"}:
             return None

@@ -68,7 +68,7 @@ def verificar(clave: str) -> EquipoCaptura | None:
     partes = clave.split("_", 2)
     if len(partes) != 3 or partes[0] != PREFIJO_FORMATO:
         return None
-    _, prefijo, secreto = partes
+    marca, prefijo, secreto = partes
     equipo = EquipoCaptura.objects.filter(prefijo_clave=prefijo, activo=True).first()
     if equipo is None or not equipo.hash_clave:
         # Se calcula igual un hash para no revelar por tiempo si el prefijo existe.

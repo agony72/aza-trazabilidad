@@ -39,21 +39,21 @@ def test_el_aviso_de_planta_sigue_a_la_regla_configurada(cliente_de, usuarios, i
     regla.parametro = 4
     regla.save()
     operador = cliente_de(usuarios[CodigoRol.OPERADOR])
-    for _ in range(3):
+    for vuelta in range(3):
         ingresar(angulo_salida="200")
     vigente = operador.get("/api/v1/monitoreo/vigente/").data
     assert (vigente["umbral_rechazos"], vigente["alerta_rechazos"]) == (4, False)
 
     regla.activa = False
     regla.save()
-    for _ in range(2):
+    for vuelta in range(2):
         ingresar(angulo_salida="200")
     vigente = operador.get("/api/v1/monitoreo/vigente/").data
     assert (vigente["umbral_rechazos"], vigente["alerta_rechazos"]) == (None, False)
 
 
 def test_solo_supervisor_y_administrador_atienden_alarmas(cliente_de, usuarios, ingresar):
-    for _ in range(3):
+    for vuelta in range(3):
         ingresar(angulo_salida="200")
     evento = Evento.objects.get(regla__tipo=TipoRegla.RECHAZOS_CONSECUTIVOS)
     url = f"/api/v1/alarmas/eventos/{evento.pk}/atender/"
