@@ -55,6 +55,8 @@ jobs:
         run: ruff check . ../agente_planta
       - name: Migraciones al día
         run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
+      - name: Especificación OpenAPI sin errores
+        run: python manage.py spectacular --validate --fail-on-warn --file openapi.yaml --settings=config.settings.test
       - name: Pruebas con cobertura
         run: pytest --cov --cov-report=term --cov-report=xml
       - name: Pruebas del agente de planta
