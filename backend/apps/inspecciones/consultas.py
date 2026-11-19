@@ -47,7 +47,7 @@ class FiltroHistoricoSerializer(serializers.Serializer):
         return datos
 
 
-def _inicio_dia(fecha):
+def inicio_dia(fecha):
     return timezone.make_aware(datetime.combine(fecha, time.min))
 
 
@@ -70,9 +70,9 @@ def filtrar(params) -> tuple:
         *ORDENES_PERMITIDOS[filtros["orden"]]
     )
     if desde := filtros.get("desde"):
-        consulta = consulta.filter(fecha_hora__gte=_inicio_dia(desde))
+        consulta = consulta.filter(fecha_hora__gte=inicio_dia(desde))
     if hasta := filtros.get("hasta"):
-        consulta = consulta.filter(fecha_hora__lt=_inicio_dia(hasta + timedelta(days=1)))
+        consulta = consulta.filter(fecha_hora__lt=inicio_dia(hasta + timedelta(days=1)))
     if lote := filtros.get("lote"):
         consulta = consulta.filter(batch__lote__codigo__icontains=lote)
     if receta := filtros.get("receta"):

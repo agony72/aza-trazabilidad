@@ -40,15 +40,15 @@ class Command(BaseCommand):
         if opciones["cantidad"] < 1:
             raise CommandError("La cantidad debe ser mayor que cero.")
         if opciones["masivo"]:
-            self._masivo(opciones)
+            self.simular_masivo(opciones)
         else:
-            self._normal(opciones)
+            self.normal(opciones)
 
     @staticmethod
-    def _siguiente_gatillo() -> int:
+    def siguiente_gatillo() -> int:
         return (Batch.objects.aggregate(m=Max("numero_gatillo"))["m"] or 0) + 1
 
-    def _normal(self, opciones):
+    def normal(self, opciones):
         if opciones["lote"]:
             lote = Lote.objects.select_related("receta").filter(codigo__iexact=opciones["lote"]).first()
         else:
@@ -61,7 +61,7 @@ class Command(BaseCommand):
         centro = float(vigente.centro) if vigente else 180.0
         semiancho = float(vigente.limite_max - vigente.limite_min) / 2 if vigente else 10.0
         estado = simulacion.EstadoSimulador(
-            centro, semiancho, gatillo=self._siguiente_gatillo(), semilla=opciones["semilla"]
+            centro, semiancho, gatillo=self.siguiente_gatillo(), semilla=opciones["semilla"]
         )
         cantidad = opciones["cantidad"]
         inicio = max(lote.fecha_inicio, timezone.now() - timedelta(minutes=opciones["minutos"] * (cantidad + 1)))
@@ -77,7 +77,7 @@ class Command(BaseCommand):
             conteo[resultado.inspeccion.estado] = conteo.get(resultado.inspeccion.estado, 0) + 1
         self.stdout.write(self.style.SUCCESS(f"Lote {lote.codigo}: {sum(conteo.values())} inspecciones {conteo}"))
 
-    def _masivo(self, opciones):
+    def simular_masivo(self, opciones):
         recetas = list(Receta.objects.filter(activa=True))
         if not recetas:
             raise CommandError("No hay recetas activas.")
@@ -86,7 +86,7 @@ class Command(BaseCommand):
         inicio = ahora - timedelta(days=opciones["dias"])
         paso = (ahora - inicio) / cantidad
         por_lote = 120
-        gatillo = self._siguiente_gatillo()
+        gatillo = self.siguiente_gatillo()
         simuladores = {}
         bloque_batches, bloque_datos = [], []
         lote = None
@@ -117,14 +117,14 @@ class Command(BaseCommand):
             )
             bloque_datos.append((momento, vigente, angulo, conf_angulo, conf_salida))
             if len(bloque_batches) >= 5000 or i == cantidad - 1:
-                creadas += self._guardar_bloque(bloque_batches, bloque_datos)
+                creadas += self.guardar_bloque(bloque_batches, bloque_datos)
                 bloque_batches, bloque_datos = [], []
                 self.stdout.write(f"  {creadas} / {cantidad}")
         self.stdout.write(self.style.SUCCESS(f"Modo masivo: {creadas} inspecciones creadas."))
 
     @staticmethod
     @transaction.atomic
-    def _guardar_bloque(batches, datos) -> int:
+    def guardar_bloque(batches, datos) -> int:
         creados = Batch.objects.bulk_create(batches)
         inspecciones = []
         for batch, (momento, vigente, angulo, conf_angulo, conf_salida) in zip(creados, datos, strict=True):

@@ -29,10 +29,10 @@ from pathlib import Path
 
 from locust import HttpUser, between, constant, task
 
-_gatillos = itertools.count(int(datetime.now().timestamp()) % 1_000_000 + 2_000_000)
+gatillos = itertools.count(int(datetime.now().timestamp()) % 1_000_000 + 2_000_000)
 
 
-def _leer_env_agente():
+def leer_env_agente():
     ruta = Path(__file__).resolve().parents[2] / "agente_planta" / ".env"
     if ruta.exists():
         for linea in ruta.read_text(encoding="utf-8").splitlines():
@@ -41,7 +41,7 @@ def _leer_env_agente():
                 os.environ.setdefault(clave.strip(), valor.strip())
 
 
-_leer_env_agente()
+leer_env_agente()
 CLAVE = os.environ.get("AZA_CLAVE_SERVICIO", "")
 LOTE = os.environ.get("AZA_LOTE", "L-2610-011")
 USUARIO = os.environ.get("AZA_USUARIO_CARGA", "supervisor.aza")
@@ -71,7 +71,7 @@ class SistemaCaptura(HttpUser):
         self.client.post(
             "/api/v1/ingesta/inspecciones/",
             json={
-                "numero_gatillo": next(_gatillos),
+                "numero_gatillo": next(gatillos),
                 "fecha_hora": momento.isoformat(),
                 "codigo_lote": LOTE,
                 "angulo_salida": f"{angulo:.2f}",

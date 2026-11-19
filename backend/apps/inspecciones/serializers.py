@@ -98,7 +98,7 @@ class InspeccionDetalleSerializer(InspeccionSerializer):
 # ---------------------------------------------------------------------------
 
 
-def _obligatorio(campo: str) -> dict:
+def campo_obligatorio(campo: str) -> dict:
     mensaje = f"Falta el campo obligatorio ({campo})"
     return {"required": mensaje, "null": mensaje, "blank": mensaje}
 
@@ -116,9 +116,9 @@ class IngestaSerializer(serializers.Serializer):
     """
 
     numero_gatillo = serializers.IntegerField(
-        min_value=0, max_value=2_147_483_647, error_messages=_obligatorio("numero_gatillo")
+        min_value=0, max_value=2_147_483_647, error_messages=campo_obligatorio("numero_gatillo")
     )
-    fecha_hora = serializers.DateTimeField(error_messages={**_obligatorio("fecha_hora"), "invalid": MSG_SIN_HUSO})
+    fecha_hora = serializers.DateTimeField(error_messages={**campo_obligatorio("fecha_hora"), "invalid": MSG_SIN_HUSO})
     # Opcional: si la planta no lo informa, el servidor usa el lote que estaba en curso
     # a la hora de la medición.
     codigo_lote = serializers.CharField(max_length=40, required=False, allow_blank=True, default="")
@@ -130,7 +130,7 @@ class IngestaSerializer(serializers.Serializer):
         max_digits=None,
         decimal_places=None,
         allow_null=True,
-        error_messages={**_obligatorio("angulo_salida"), "invalid": MSG_ANGULO},
+        error_messages={**campo_obligatorio("angulo_salida"), "invalid": MSG_ANGULO},
     )
     confianza_angulo = serializers.ChoiceField(choices=Confianza.choices, required=False, allow_blank=True)
     confianza_salida = serializers.ChoiceField(choices=Confianza.choices, required=False, allow_blank=True)
@@ -153,7 +153,7 @@ class IngestaSerializer(serializers.Serializer):
 
     def validate_fecha_hora(self, valor):
         entrada = self.initial_data.get("fecha_hora", "")
-        if isinstance(entrada, str) and not _tiene_huso(entrada):
+        if isinstance(entrada, str) and not tiene_huso(entrada):
             raise serializers.ValidationError(MSG_SIN_HUSO)
         holgura = settings.AZA["TOLERANCIA_RELOJ_SEGUNDOS"]
         if valor > timezone.now() + timedelta(seconds=holgura):
@@ -190,7 +190,7 @@ def normalizar_confianza(texto: str) -> str:
     return limpio.split()[0]
 
 
-def _tiene_huso(texto: str) -> bool:
+def tiene_huso(texto: str) -> bool:
     texto = texto.strip()
     if texto.endswith(("Z", "z")):
         return True

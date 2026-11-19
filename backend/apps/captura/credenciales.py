@@ -20,7 +20,7 @@ from apps.captura.models import EquipoCaptura
 PREFIJO_FORMATO = "aza"
 
 
-def _hash(secreto: str) -> str:
+def hash_de(secreto: str) -> str:
     return hashlib.sha256(secreto.encode()).hexdigest()
 
 
@@ -30,7 +30,7 @@ def emitir_clave(equipo: EquipoCaptura, *, autor=None, request=None) -> str:
     prefijo = secrets.token_hex(6)
     secreto = secrets.token_urlsafe(32)
     equipo.prefijo_clave = prefijo
-    equipo.hash_clave = _hash(secreto)
+    equipo.hash_clave = hash_de(secreto)
     equipo.clave_emitida_en = timezone.now()
     equipo.revocado_en = None
     equipo.activo = True
@@ -72,8 +72,8 @@ def verificar(clave: str) -> EquipoCaptura | None:
     equipo = EquipoCaptura.objects.filter(prefijo_clave=prefijo, activo=True).first()
     if equipo is None or not equipo.hash_clave:
         # Se calcula igual un hash para no revelar por tiempo si el prefijo existe.
-        hmac.compare_digest(_hash(secreto), "0" * 64)
+        hmac.compare_digest(hash_de(secreto), "0" * 64)
         return None
-    if not hmac.compare_digest(_hash(secreto), equipo.hash_clave):
+    if not hmac.compare_digest(hash_de(secreto), equipo.hash_clave):
         return None
     return equipo

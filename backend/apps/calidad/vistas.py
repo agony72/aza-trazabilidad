@@ -24,14 +24,14 @@ from apps.produccion.models import Lote
 MSG_LOTE_INEXISTENTE = "No existe un lote con ese código"
 
 
-def _lote(codigo: str) -> Lote:
+def buscar_lote(codigo: str) -> Lote:
     lote = Lote.objects.select_related("receta").filter(codigo__iexact=codigo.strip()[:40]).first()
     if lote is None:
         raise ErrorNegocio(MSG_LOTE_INEXISTENTE, "lote_inexistente", 404)
     return lote
 
 
-def _inspecciones(lote: Lote):
+def inspecciones_de(lote: Lote):
     # Orden cronológico y todo lo asociado en tres consultas, sin N+1.
     return (
         Inspeccion.objects.filter(batch__lote=lote)
@@ -44,7 +44,7 @@ def _inspecciones(lote: Lote):
     )
 
 
-def _resumen(lote: Lote) -> dict:
+def resumen_de(lote: Lote) -> dict:
     conteo = Inspeccion.objects.filter(batch__lote=lote).aggregate(
         total=Count("id"),
         aprobadas=Count("id", filter=Q(estado=Estado.APROBADO)),
@@ -69,11 +69,11 @@ class ExpedienteVista(APIView):
 
     @extend_schema(summary="Expediente de un lote", responses=OpenApiTypes.OBJECT)
     def get(self, request, codigo, version=None):
-        lote = _lote(codigo)
+        lote = buscar_lote(codigo)
         return Response(
             {
-                "lote": _resumen(lote),
-                "inspecciones": InspeccionDetalleSerializer(_inspecciones(lote), many=True).data,
+                "lote": resumen_de(lote),
+                "inspecciones": InspeccionDetalleSerializer(inspecciones_de(lote), many=True).data,
             }
         )
 
@@ -88,8 +88,8 @@ class ExportarExpedienteVista(APIView):
 
     @extend_schema(summary="Expediente en CSV", responses={(200, "text/csv"): OpenApiTypes.STR})
     def get(self, request, codigo, version=None):
-        lote = _lote(codigo)
-        resumen = _resumen(lote)
+        lote = buscar_lote(codigo)
+        resumen = resumen_de(lote)
         encabezado = [
             ("Expediente de lote", lote.codigo),
             ("Receta", lote.receta.nombre),
@@ -139,7 +139,7 @@ class ExportarExpedienteVista(APIView):
                 ),
                 " | ".join(e.mensaje for e in i.eventos.all()),
             )
-            for i in _inspecciones(lote)
+            for i in inspecciones_de(lote)
         )
         contenido = generar_csv(encabezado, columnas, filas)
         registrar(
@@ -163,7 +163,7 @@ class RegistrarImpresionVista(APIView):
 
     @extend_schema(summary="Registrar la impresión del expediente", request=None, responses={204: None})
     def post(self, request, codigo, version=None):
-        lote = _lote(codigo)
+        lote = buscar_lote(codigo)
         registrar(
             Accion.EXPORTACION,
             "lote",

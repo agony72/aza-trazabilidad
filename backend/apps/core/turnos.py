@@ -6,7 +6,7 @@ from django.conf import settings
 from django.utils import timezone
 
 
-def _inicios() -> list[tuple[str, time]]:
+def inicios_de_turno() -> list[tuple[str, time]]:
     turnos = [(codigo, time.fromisoformat(hora)) for codigo, hora in settings.AZA["TURNOS"]]
     return sorted(turnos, key=lambda turno: turno[1])
 
@@ -14,7 +14,7 @@ def _inicios() -> list[tuple[str, time]]:
 def turno_de(momento: datetime) -> str:
     """Código del turno vigente en `momento`."""
     hora_local = timezone.localtime(momento).time()
-    inicios = _inicios()
+    inicios = inicios_de_turno()
     # Antes del primer inicio del día rige el último turno del día anterior.
     vigente = inicios[-1][0]
     for codigo, inicio in inicios:
@@ -29,7 +29,7 @@ def inicio_del_turno(momento: datetime) -> datetime:
     candidatos = []
     for dias_atras in (0, 1):
         dia = (local - timedelta(days=dias_atras)).date()
-        for _, hora in _inicios():
+        for _, hora in inicios_de_turno():
             inicio = timezone.make_aware(datetime.combine(dia, hora))
             if inicio <= local:
                 candidatos.append(inicio)
@@ -37,4 +37,4 @@ def inicio_del_turno(momento: datetime) -> datetime:
 
 
 def codigos_turno() -> list[str]:
-    return [codigo for codigo, _ in _inicios()]
+    return [codigo for codigo, _ in inicios_de_turno()]

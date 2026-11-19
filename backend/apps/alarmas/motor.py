@@ -17,7 +17,7 @@ from apps.inspecciones.models import Inspeccion
 log = logging.getLogger("aza.alarmas")
 
 
-def _ultimas(inspeccion: Inspeccion, cantidad: int) -> list[Inspeccion]:
+def ultimas(inspeccion: Inspeccion, cantidad: int) -> list[Inspeccion]:
     """Últimas `cantidad` inspecciones de la misma receta, de la más reciente a la más antigua."""
     receta_id = inspeccion.batch.lote.receta_id
     return list(
@@ -27,14 +27,14 @@ def _ultimas(inspeccion: Inspeccion, cantidad: int) -> list[Inspeccion]:
     )
 
 
-def _racha_de(estado: str, ventana: list[Inspeccion], n: int) -> bool:
+def racha_de(estado: str, ventana: list[Inspeccion], n: int) -> bool:
     """La racha llega exactamente a N: la inspección N+1 hacia atrás no la continúa."""
     if len(ventana) < n or any(i.estado != estado for i in ventana[:n]):
         return False
     return len(ventana) == n or ventana[n].estado != estado
 
 
-def _deriva(ventana: list[Inspeccion], n: int) -> bool:
+def hay_deriva(ventana: list[Inspeccion], n: int) -> bool:
     """
     Deriva sostenida: en las últimas N inspecciones medidas y con límites, la
     distancia al centro de la tolerancia crece en cada batch, el ángulo se mueve
@@ -60,7 +60,7 @@ def _deriva(ventana: list[Inspeccion], n: int) -> bool:
     )
 
 
-def _mensaje(regla: ReglaAlarma) -> str:
+def mensaje_de(regla: ReglaAlarma) -> str:
     textos = {
         TipoRegla.RECHAZOS_CONSECUTIVOS: f"{regla.parametro} inspecciones rechazadas consecutivas",
         TipoRegla.DERIVA_SOSTENIDA: (
@@ -78,18 +78,18 @@ def evaluar(inspeccion: Inspeccion) -> list[Evento]:
     if not reglas:
         return []
     # Ventana holgada: la deriva salta los batches sin medición.
-    ventana = _ultimas(inspeccion, 2 * max(r.parametro for r in reglas) + 2)
+    ventana = ultimas(inspeccion, 2 * max(r.parametro for r in reglas) + 2)
 
     eventos = []
     for regla in reglas:
         n = regla.parametro
         if regla.tipo == TipoRegla.RECHAZOS_CONSECUTIVOS:
-            cumple = _racha_de(Estado.RECHAZADO, ventana, n)
+            cumple = racha_de(Estado.RECHAZADO, ventana, n)
         elif regla.tipo == TipoRegla.NO_CONCLUYENTES_CONSECUTIVOS:
-            cumple = _racha_de(Estado.NO_CONCLUYENTE, ventana, n)
+            cumple = racha_de(Estado.NO_CONCLUYENTE, ventana, n)
         elif regla.tipo == TipoRegla.DERIVA_SOSTENIDA:
             # Solo cuando la deriva comienza; no en cada batch mientras sigue.
-            cumple = _deriva(ventana, n) and not _deriva(ventana[1:], n)
+            cumple = hay_deriva(ventana, n) and not hay_deriva(ventana[1:], n)
         else:
             cumple = False
         if cumple:
@@ -99,7 +99,7 @@ def evaluar(inspeccion: Inspeccion) -> list[Evento]:
                     regla=regla,
                     fecha_hora=inspeccion.fecha_hora,
                     severidad=regla.severidad,
-                    mensaje=_mensaje(regla),
+                    mensaje=mensaje_de(regla),
                 )
             )
             log.info("evento_alarma", extra={"regla": regla.nombre, "inspeccion": inspeccion.pk})

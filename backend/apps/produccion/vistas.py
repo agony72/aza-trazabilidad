@@ -57,7 +57,7 @@ class LoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         return Response(LoteSerializer(self.get_queryset().get(pk=lote.pk)).data)
 
 
-def _datos_lote(lote) -> dict:
+def datos_lote(lote) -> dict:
     return LoteSerializer(Lote.objects.select_related("receta", "creado_por").get(pk=lote.pk)).data
 
 
@@ -72,13 +72,13 @@ class LoteEnCursoVista(APIView):
 
     def get(self, request, version=None):
         lote = servicios.lote_en_curso()
-        return Response(_datos_lote(lote) if lote else None)
+        return Response(datos_lote(lote) if lote else None)
 
     def post(self, request, version=None):
         entrada = IniciarLoteSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         lote = servicios.iniciar_lote(**entrada.validated_data, autor=request.user, request=request)
-        return Response(_datos_lote(lote), status=status.HTTP_201_CREATED)
+        return Response(datos_lote(lote), status=status.HTTP_201_CREATED)
 
 
 class CerrarLoteEnCursoVista(APIView):
@@ -92,4 +92,4 @@ class CerrarLoteEnCursoVista(APIView):
         if lote is None:
             raise ErrorNegocio("No hay un lote en curso", "sin_lote_en_curso", 404)
         lote = servicios.cerrar_lote(lote=lote, autor=request.user, request=request)
-        return Response(_datos_lote(lote))
+        return Response(datos_lote(lote))

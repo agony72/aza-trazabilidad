@@ -3,7 +3,7 @@
 import csv
 import io
 
-_PREFIJOS_PELIGROSOS = ("=", "+", "-", "@", "\t", "\r")
+PREFIJOS_PELIGROSOS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def celda_segura(valor) -> str:
@@ -17,7 +17,7 @@ def celda_segura(valor) -> str:
             return texto
         except ValueError:
             pass
-    if texto.startswith(_PREFIJOS_PELIGROSOS):
+    if texto.startswith(PREFIJOS_PELIGROSOS):
         return "'" + texto
     return texto
 

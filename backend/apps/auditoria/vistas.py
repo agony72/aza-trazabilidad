@@ -69,10 +69,10 @@ class RegistroAuditoriaViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             consulta = consulta.filter(entidad=entidad)
         if accion := filtros.get("accion"):
             consulta = consulta.filter(accion=accion)
-        self._filtros = {k: str(v) for k, v in filtros.items()}
+        self.filtros_texto = {k: str(v) for k, v in filtros.items()}
         return consulta
 
     def list(self, request, *args, **kwargs):
         respuesta = super().list(request, *args, **kwargs)
-        registrar(Accion.CONSULTA_BITACORA, "auditoria", request=request, despues=self._filtros or None)
+        registrar(Accion.CONSULTA_BITACORA, "auditoria", request=request, despues=self.filtros_texto or None)
         return respuesta

@@ -23,7 +23,7 @@ def validar_limites(limite_min: Decimal, limite_max: Decimal) -> None:
         raise ErrorNegocio(MSG_MIN_MAYOR, "limites_incoherentes")
 
 
-def _version_a_dict(version: VersionReceta) -> dict:
+def version_a_dict(version: VersionReceta) -> dict:
     return {
         "numero_version": version.numero_version,
         "limite_min": str(version.limite_min),
@@ -53,7 +53,7 @@ def crear_receta(*, nombre, descripcion, limite_min, limite_max, autor, request=
         receta.pk,
         request=request,
         usuario=autor,
-        despues={"nombre": receta.nombre, "descripcion": receta.descripcion, **_version_a_dict(version)},
+        despues={"nombre": receta.nombre, "descripcion": receta.descripcion, **version_a_dict(version)},
     )
     return receta
 
@@ -97,8 +97,8 @@ def crear_nueva_version(*, receta: Receta, limite_min, limite_max, autor, reques
         receta.pk,
         request=request,
         usuario=autor,
-        antes=_version_a_dict(anterior) if anterior else None,
-        despues=_version_a_dict(nueva),
+        antes=version_a_dict(anterior) if anterior else None,
+        despues=version_a_dict(nueva),
     )
     return nueva
 

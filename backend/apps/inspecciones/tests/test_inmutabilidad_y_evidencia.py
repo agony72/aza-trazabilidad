@@ -15,13 +15,13 @@ from apps.inspecciones.models import Inspeccion
 pytestmark = pytest.mark.django_db
 
 
-def _png(ancho=64, alto=48) -> bytes:
+def png_de_prueba(ancho=64, alto=48) -> bytes:
     salida = io.BytesIO()
     Image.new("RGB", (ancho, alto), (200, 80, 20)).save(salida, format="PNG")
     return salida.getvalue()
 
 
-def _subir(cliente_planta, inspeccion_id, contenido, nombre="resultado.png", tipo="image/png"):
+def subir(cliente_planta, inspeccion_id, contenido, nombre="resultado.png", tipo="image/png"):
     archivo = SimpleUploadedFile(nombre, contenido, content_type=tipo)
     return cliente_planta.post(
         f"/api/v1/ingesta/inspecciones/{inspeccion_id}/evidencia/", {"imagen": archivo}, format="multipart"
@@ -53,7 +53,7 @@ def test_no_existe_ruta_para_modificar_o_borrar_inspecciones(ingresar, cliente_d
 
 def test_evidencia_valida_se_guarda_normalizada(cliente_planta, ingresar):
     inspeccion_id = ingresar().data["id"]
-    respuesta = _subir(cliente_planta, inspeccion_id, _png(), nombre="../../etc/passwd.png")
+    respuesta = subir(cliente_planta, inspeccion_id, png_de_prueba(), nombre="../../etc/passwd.png")
     assert respuesta.status_code == 201
     ruta = Inspeccion.objects.get(pk=inspeccion_id).uri_evidencia
     assert ".." not in ruta and "passwd" not in ruta  # el nombre lo decide el servidor
@@ -62,7 +62,7 @@ def test_evidencia_valida_se_guarda_normalizada(cliente_planta, ingresar):
 
 def test_archivo_que_finge_ser_imagen_se_rechaza(cliente_planta, ingresar):
     inspeccion_id = ingresar().data["id"]
-    respuesta = _subir(cliente_planta, inspeccion_id, b"<script>alert(1)</script>", nombre="falsa.png")
+    respuesta = subir(cliente_planta, inspeccion_id, b"<script>alert(1)</script>", nombre="falsa.png")
     assert respuesta.status_code == 400
     assert respuesta.data["detalle"] == "La evidencia debe ser una imagen PNG, JPEG o BMP válida"
     assert Inspeccion.objects.get(pk=inspeccion_id).uri_evidencia is None
@@ -70,15 +70,15 @@ def test_archivo_que_finge_ser_imagen_se_rechaza(cliente_planta, ingresar):
 
 def test_la_evidencia_se_registra_una_sola_vez(cliente_planta, ingresar):
     inspeccion_id = ingresar().data["id"]
-    assert _subir(cliente_planta, inspeccion_id, _png()).status_code == 201
-    segunda = _subir(cliente_planta, inspeccion_id, _png())
+    assert subir(cliente_planta, inspeccion_id, png_de_prueba()).status_code == 201
+    segunda = subir(cliente_planta, inspeccion_id, png_de_prueba())
     assert segunda.status_code == 409
 
 
 def test_retencion_borra_la_imagen_pero_conserva_el_registro(cliente_planta, ingresar, cliente_de, admin):
     antigua = (timezone.localtime() - timedelta(days=200)).replace(microsecond=0).isoformat()
     inspeccion_id = ingresar(fecha_hora=antigua).data["id"]
-    _subir(cliente_planta, inspeccion_id, _png())
+    subir(cliente_planta, inspeccion_id, png_de_prueba())
 
     resumen = retencion.aplicar()
 

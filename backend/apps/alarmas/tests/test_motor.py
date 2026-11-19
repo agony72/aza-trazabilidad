@@ -8,7 +8,7 @@ from apps.core.roles import CodigoRol
 pytestmark = pytest.mark.django_db
 
 
-def _eventos(tipo):
+def eventos_de_tipo(tipo):
     return Evento.objects.filter(regla__tipo=tipo).count()
 
 
@@ -16,22 +16,22 @@ def test_la_deriva_hacia_un_limite_avisa_una_sola_vez(ingresar):
     # Tolerancia 170° a 190°: centro 180°, mitad del camino al límite = 5°.
     for angulo in ("181", "182", "183", "184", "186"):
         ingresar(angulo_salida=angulo)
-    assert _eventos(TipoRegla.DERIVA_SOSTENIDA) == 1
+    assert eventos_de_tipo(TipoRegla.DERIVA_SOSTENIDA) == 1
 
     ingresar(angulo_salida="187")  # la misma deriva continúa: no se repite el aviso
-    assert _eventos(TipoRegla.DERIVA_SOSTENIDA) == 1
+    assert eventos_de_tipo(TipoRegla.DERIVA_SOSTENIDA) == 1
 
 
 def test_una_oscilacion_cerca_del_centro_no_es_deriva(ingresar):
     for angulo in ("180.2", "180.4", "180.6", "180.8", "181.0"):
         ingresar(angulo_salida=angulo)
-    assert _eventos(TipoRegla.DERIVA_SOSTENIDA) == 0
+    assert eventos_de_tipo(TipoRegla.DERIVA_SOSTENIDA) == 0
 
 
 def test_un_batch_sin_medicion_no_rompe_el_calculo_de_deriva(ingresar):
     for angulo in ("181", "182", None, "183", "184", "186"):
         assert ingresar(angulo_salida=angulo).status_code == 201
-    assert _eventos(TipoRegla.DERIVA_SOSTENIDA) == 1
+    assert eventos_de_tipo(TipoRegla.DERIVA_SOSTENIDA) == 1
 
 
 def test_el_aviso_de_planta_sigue_a_la_regla_configurada(cliente_de, usuarios, ingresar):

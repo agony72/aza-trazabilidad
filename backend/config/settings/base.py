@@ -270,7 +270,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 ALMACEN_EVIDENCIA = env("ALMACEN_EVIDENCIA", "local")
 
 if ALMACEN_EVIDENCIA == "s3":
-    _almacen_evidencia = {
+    almacen_evidencia = {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
             "bucket_name": env("S3_BUCKET_EVIDENCIA", "aza-evidencia"),
@@ -286,7 +286,7 @@ if ALMACEN_EVIDENCIA == "s3":
         },
     }
 else:
-    _almacen_evidencia = {
+    almacen_evidencia = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
         "OPTIONS": {"location": BASE_DIR / "almacen_privado" / "evidencia"},
     }
@@ -296,7 +296,7 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
         "OPTIONS": {"location": BASE_DIR / "almacen_privado" / "general"},
     },
-    "evidencia": _almacen_evidencia,
+    "evidencia": almacen_evidencia,
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 

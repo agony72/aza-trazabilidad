@@ -29,9 +29,9 @@ function Formulario({ comoCajon = false }: { comoCajon?: boolean }) {
 }
 
 describe.each([
-  ["diálogo", false],
-  ["panel lateral", true],
-])("foco dentro de un %s", (_nombre, comoCajon) => {
+  { nombre: "diálogo", comoCajon: false },
+  { nombre: "panel lateral", comoCajon: true },
+])("foco dentro de un $nombre", ({ comoCajon }) => {
   it("al abrirse, el foco queda en el primer campo", async () => {
     render(<Formulario comoCajon={comoCajon} />);
     await esperar(50);

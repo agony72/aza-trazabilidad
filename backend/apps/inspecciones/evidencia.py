@@ -31,7 +31,7 @@ def almacen():
     return storages["evidencia"]
 
 
-def _normalizar(archivo) -> bytes:
+def normalizar(archivo) -> bytes:
     if archivo.size > settings.EVIDENCIA_TAMANO_MAXIMO_BYTES:
         raise ErrorNegocio(MSG_DEMASIADO_GRANDE, "evidencia_grande", 413)
     contenido = archivo.read()
@@ -55,11 +55,11 @@ def _normalizar(archivo) -> bytes:
 def guardar_evidencia(inspeccion: Inspeccion, archivo) -> str:
     if inspeccion.uri_evidencia:
         raise ErrorNegocio(MSG_YA_TIENE_EVIDENCIA, "evidencia_existente", 409)
-    png = _normalizar(archivo)
+    png = normalizar(archivo)
     # El nombre lo decide el servidor: nunca se usa el nombre que envía el cliente.
     ruta = f"{inspeccion.fecha_hora:%Y/%m/%d}/insp-{inspeccion.pk}-{uuid.uuid4().hex}.png"
     guardada = almacen().save(ruta, ContentFile(png))
-    actualizadas = Inspeccion.objects.filter(pk=inspeccion.pk, uri_evidencia__isnull=True)._aplicar_retencion(
+    actualizadas = Inspeccion.objects.filter(pk=inspeccion.pk, uri_evidencia__isnull=True).aplicar_retencion(
         uri_evidencia=guardada
     )
     if actualizadas == 0:
@@ -82,6 +82,6 @@ def url_firmada(inspeccion: Inspeccion) -> str | None:
 def eliminar_por_retencion(inspeccion: Inspeccion) -> None:
     if inspeccion.uri_evidencia and almacen().exists(inspeccion.uri_evidencia):
         almacen().delete(inspeccion.uri_evidencia)
-    Inspeccion.objects.filter(pk=inspeccion.pk, evidencia_eliminada_en__isnull=True)._aplicar_retencion(
+    Inspeccion.objects.filter(pk=inspeccion.pk, evidencia_eliminada_en__isnull=True).aplicar_retencion(
         evidencia_eliminada_en=timezone.now()
     )

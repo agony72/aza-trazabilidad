@@ -8,13 +8,13 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env")
 
-_SIN_VALOR = object()
+SIN_VALOR = object()
 
 
-def env(nombre: str, por_defecto=_SIN_VALOR):
+def env(nombre: str, por_defecto=SIN_VALOR):
     valor = os.environ.get(nombre)
     if valor is None or valor == "":
-        if por_defecto is _SIN_VALOR:
+        if por_defecto is SIN_VALOR:
             raise ImproperlyConfigured(f"Falta la variable de entorno obligatoria {nombre}.")
         return por_defecto
     return valor

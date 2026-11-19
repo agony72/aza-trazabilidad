@@ -28,7 +28,7 @@ class Rol(models.Model):
 class GestorUsuarios(BaseUserManager):
     use_in_migrations = True
 
-    def _crear(self, username, password, **campos):
+    def crear(self, username, password, **campos):
         if not username:
             raise ValueError("El nombre de usuario es obligatorio.")
         usuario = self.model(username=self.model.normalize_username(username), **campos)
@@ -42,14 +42,14 @@ class GestorUsuarios(BaseUserManager):
         campos.setdefault("is_superuser", False)
         if "rol" not in campos and "rol_id" not in campos:
             campos["rol"] = Rol.objects.get(codigo=CodigoRol.OPERADOR)
-        return self._crear(username, password, **campos)
+        return self.crear(username, password, **campos)
 
     def create_superuser(self, username, password=None, **campos):
         campos.setdefault("is_staff", True)
         campos.setdefault("is_superuser", True)
         campos.setdefault("nombre", "Administrador del sistema")
         campos.setdefault("rol", Rol.objects.get(codigo=CodigoRol.ADMINISTRADOR))
-        return self._crear(username, password, **campos)
+        return self.crear(username, password, **campos)
 
 
 class Usuario(AbstractBaseUser, PermissionsMixin):
