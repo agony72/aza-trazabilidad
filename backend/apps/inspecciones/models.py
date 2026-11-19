@@ -44,8 +44,9 @@ class Inspeccion(models.Model):
     """Resultado de una inspección de salida del alambrón (entidad INSPECCION)."""
 
     batch = models.OneToOneField(Batch, on_delete=models.PROTECT, related_name="inspeccion")
+    # Ya está indexada por inspeccion_version_idx (en Meta), por eso no se pide el índice automático.
     version_receta = models.ForeignKey(
-        VersionReceta, on_delete=models.PROTECT, null=True, blank=True, related_name="inspecciones"
+        VersionReceta, on_delete=models.PROTECT, null=True, blank=True, related_name="inspecciones", db_index=False
     )
     operador = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
