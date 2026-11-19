@@ -106,6 +106,13 @@ El backend está dividido en módulos, uno por tema:
 | `alarmas` | Reglas de alarma y eventos. |
 | `monitoreo` | Pantalla de planta e indicadores. |
 | `auditoria` | Bitácora de acciones. |
+| `demo` | Comando `poblar_demo` con los datos de demostración. |
+
+Los módulos están en capas y cada uno depende solo de los de abajo: `core` no importa a ningún
+otro, `auditoria` solo a `core`, y así hasta `monitoreo` y `calidad`, que leen de los demás.
+Cuando una capa baja debe avisar a una alta se usa una señal de Django: la ingesta avisa cada
+inspección nueva y `alarmas` la escucha. Los datos de demostración viven en `demo`, aparte,
+porque conocen a todos los módulos.
 
 Dentro de cada módulo, `models.py` define los datos, `servicios.py` tiene las reglas de
 negocio, `serializers.py` valida lo que llega y `vistas.py` atiende las rutas de la API.
@@ -147,9 +154,9 @@ npm test
 
 | Qué se probó | Resultado |
 |--------------|-----------|
-| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 201 aprobadas sobre PostgreSQL, 83 % del código cubierto y 100 % de la regla del veredicto |
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 204 aprobadas sobre PostgreSQL, 84 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos |
 | Pruebas del agente de planta (`pytest ../agente_planta`) | 8 aprobadas: cortes de red, reintentos, orden, duplicados, reinicio y cola llena |
-| Pruebas del frontend | 91 aprobadas. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos |
+| Pruebas del frontend | 96 aprobadas, 37,5 % del código cubierto. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos y pruebas de las pantallas de planta, histórico y usuarios con la API simulada |
 | Volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | p95 de 195 ms sobre PostgreSQL (la meta es 2 s) |
 | Carga con Locust: 10 usuarios durante 2 minutos | 0 errores; ingesta sobre 2 resultados por segundo con p95 bajo 200 ms |
 | Estrés con Locust: 80 usuarios durante 3 minutos | 0 errores a unas 35 solicitudes por segundo, después de quitar las conexiones persistentes en desarrollo |
