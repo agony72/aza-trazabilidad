@@ -4,8 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { ErrorApi } from "../api/cliente";
 
-/* ---------- Avisos ---------- */
-
+/* Avisos */
 type TipoAviso = "info" | "error" | "alerta" | "exito";
 const ICONOS_AVISO = { info: Info, error: XCircle, alerta: AlertTriangle, exito: CheckCircle2 };
 
@@ -25,8 +24,7 @@ export function MensajeError({ error }: { error: unknown }) {
   return <Aviso tipo="error">{mensaje}</Aviso>;
 }
 
-/* ---------- Carga y vacío ---------- */
-
+/* Carga y vacío */
 export function Esqueleto({ alto = 16, ancho = "100%" }: { alto?: number; ancho?: number | string }) {
   return <div className="esqueleto" style={{ height: alto, width: ancho }} aria-hidden="true" />;
 }
@@ -62,8 +60,7 @@ export function Vacio({
   );
 }
 
-/* ---------- Estructura ---------- */
-
+/* Estructura */
 export function CabeceraPagina({
   titulo,
   descripcion,
@@ -115,8 +112,7 @@ export function Tarjeta({
   );
 }
 
-/* ---------- Formularios ---------- */
-
+/* Formularios */
 interface PropsCampo {
   etiqueta: string;
   error?: string;
@@ -173,8 +169,7 @@ export function Segmentado<T extends string>({
   );
 }
 
-/* ---------- Capas ---------- */
-
+/* Capas */
 function useCapa(abierto: boolean, alCerrar: () => void) {
   const referencia = useRef<HTMLDivElement>(null);
   // Se guarda la función de cierre más reciente en una referencia. Si el efecto dependiera de ella,

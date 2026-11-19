@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* ---------- Lateral ---------- */
+/* Lateral */
 .lateral {
   position: sticky;
   top: 0;
@@ -100,7 +100,7 @@
   color: var(--texto-3);
 }
 
-/* ---------- Principal ---------- */
+/* Principal */
 .marco__principal {
   display: flex;
   flex-direction: column;
@@ -202,7 +202,7 @@
   display: none;
 }
 
-/* ---------- Tablet y teléfono ---------- */
+/* Tablet y teléfono */
 @media (max-width: 1023px) {
   .marco {
     grid-template-columns: minmax(0, 1fr);
