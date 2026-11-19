@@ -21,9 +21,11 @@ export function Alarmas() {
   const [borradores, setBorradores] = useState<Record<number, Partial<ReglaAlarma>>>({});
 
   const guardar = useMutation({
-    mutationFn: ({ id, cambios }: { id: number; cambios: Partial<ReglaAlarma> }) =>
-      api(`/alarmas/reglas/${id}/`, { metodo: "PATCH", cuerpo: cambios }),
-    onSuccess: (_, { id }) => {
+    mutationFn: async ({ id, cambios }: { id: number; cambios: Partial<ReglaAlarma> }) => {
+      await api(`/alarmas/reglas/${id}/`, { metodo: "PATCH", cuerpo: cambios });
+      return id;
+    },
+    onSuccess: (id) => {
       notificar("Regla actualizada");
       setBorradores((actual) => {
         const siguiente = { ...actual };

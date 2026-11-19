@@ -70,7 +70,7 @@ export function Dial({ angulo, estado, limiteMin, limiteMax, anteriores = [], de
       <line x1={C} y1={C - R} x2={C} y2={C + R} stroke="var(--grilla)" strokeWidth="1" />
       <line x1={C - R} y1={C} x2={C + R} y2={C} stroke="var(--grilla)" strokeWidth="1" />
 
-      {Array.from({ length: 12 }, (_, i) => i * 30).map((g) => {
+      {[...Array(12).keys()].map((i) => i * 30).map((g) => {
         const [x1, y1] = polar(g, R);
         const [x2, y2] = polar(g, R - (g % 90 === 0 ? 8 : 5));
         return <line key={g} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--texto-3)" strokeWidth="1" />;

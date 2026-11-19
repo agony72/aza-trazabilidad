@@ -70,7 +70,7 @@ export function Tendencia({ puntos, limiteMin, limiteMax, alto = 200, alSeleccio
   const paso = puntos.length > 1 ? anchoUtil / (puntos.length - 1) : 0;
   const x = (i: number) => M.izquierda + (puntos.length > 1 ? i * paso : anchoUtil / 2);
   const y = (v: number) => M.arriba + altoUtil - ((v - d0) / (d1 - d0 || 1)) * altoUtil;
-  const ticks = Array.from({ length: Math.round((d1 - d0) / pasoEje) + 1 }, (_, i) => d0 + i * pasoEje);
+  const ticks = [...Array(Math.round((d1 - d0) / pasoEje) + 1).keys()].map((i) => d0 + i * pasoEje);
   // Un batch sin medición se marca sobre el eje inferior y corta la línea: no se inventa un ángulo.
   const yDe = (p: PuntoTendencia) => (p.angulo_salida === null ? alto - M.abajo : y(valor(p.angulo_salida)));
   const linea = puntos
