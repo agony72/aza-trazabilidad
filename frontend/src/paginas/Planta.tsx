@@ -41,6 +41,7 @@ export function Planta() {
     queryKey: ["vigente"],
     queryFn: ({ signal }) => api<Vigente>("/monitoreo/vigente/", { senal: signal }),
     refetchInterval: INTERVALO_MS,
+    // La pantalla de planta queda abierta todo el turno, aunque la pestaña no tenga el foco.
     refetchIntervalInBackground: true,
     retry: 1,
   });

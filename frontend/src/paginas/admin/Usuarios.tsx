@@ -27,6 +27,7 @@ export function Usuarios() {
     queryFn: () => api<Pagina<Usuario>>("/usuarios/", { parametros: { pagina, buscar } }),
     placeholderData: keepPreviousData,
   });
+  // Los perfiles salen del backend para que el selector no quede desfasado si se agrega uno.
   const roles = useQuery({ queryKey: ["roles"], queryFn: () => api<Rol[]>("/roles/") });
 
   const cambiarEstado = useMutation({

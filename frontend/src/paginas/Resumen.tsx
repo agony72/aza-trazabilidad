@@ -26,6 +26,7 @@ export function Resumen() {
   const indicadores = useQuery({
     queryKey: ["indicadores", periodo],
     queryFn: () => api<Indicadores>("/indicadores/", { parametros: { desde, hasta: hoyIso() }, automatica: true }),
+    // Mientras llegan los datos del nuevo período se siguen viendo los anteriores, así el panel no parpadea.
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
@@ -207,12 +208,14 @@ function AlarmasPendientes() {
     queryKey: ["eventos-pendientes"],
     queryFn: () =>
       api<Pagina<Evento>>("/alarmas/eventos/", { parametros: { atendido: "false", tamano: 6 }, automatica: true }),
+    // Las alarmas se revisan cada 15 segundos; con automatica el refresco no mantiene viva la sesión.
     refetchInterval: 15_000,
   });
   const atender = useMutation({
     mutationFn: (id: number) => api(`/alarmas/eventos/${id}/atender/`, { metodo: "POST" }),
     onSuccess: () => {
       notificar("Alarma marcada como atendida");
+      // Se vuelve a pedir la lista para que la alarma atendida desaparezca de inmediato.
       void clienteConsultas.invalidateQueries({ queryKey: ["eventos-pendientes"] });
     },
   });

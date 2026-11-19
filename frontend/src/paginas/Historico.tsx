@@ -56,6 +56,8 @@ export function Historico() {
     setParametros(nuevos, { replace: true });
   }
 
+  // La clave de la consulta es la URL completa, así volver atrás en el navegador recupera la búsqueda anterior.
+  // Si el usuario cambia un filtro antes de que responda, signal cancela la petición vieja.
   const consulta = useQuery({
     queryKey: ["historico", parametros.toString()],
     queryFn: ({ signal }) => api<HistoricoRespuesta>("/inspecciones/", { parametros: { ...filtros, pagina }, senal: signal }),
