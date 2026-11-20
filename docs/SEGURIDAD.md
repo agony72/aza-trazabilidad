@@ -42,10 +42,10 @@ indicamos dónde está en el código y qué prueba automática lo comprueba.
 |---|----------|-------------------|-------------|
 | E1 | OWASP Top 10 y ASVS como lista de revisión | Cada amenaza de la sección 2 tiene su control y su prueba | pytest |
 | E2 | Validar todo lo que entra en el servidor | Los serializadores revisan tipo, largo, rango y valores permitidos. La ruta de la planta rechaza campos que no conoce | pytest |
-| E3 | Claves fuera del código (12-Factor App) | `config/settings/entorno.py` y archivos `.env.example` sin valores reales | `.gitignore` y revisión entre nosotros |
+| E3 | Claves fuera del código (12-Factor App) | `config/settings/entorno.py` y archivos `.env.example` sin valores reales | `.gitignore` |
 | E4 | Errores sin detalles internos | Un solo manejador de errores; los detalles quedan en el registro con el identificador de la solicitud | `apps/core/excepciones.py` y `registro.py` |
-| E5 | Revisión automática del código en cada cambio | Ruff con las reglas de seguridad de Bandit en Python y ESLint en el frontend, que prohíbe `eval` e insertar HTML directo | `ruff check`, `npm run lint` y SonarQube |
-| E6 | Librerías con versión fija y revisadas | Versiones exactas en `requirements.txt` y `package-lock.json` | `pip-audit` y `npm audit`: ninguna vulnerabilidad conocida al 15-10-2026 |
+| E5 | Revisión automática del código en cada cambio | Ruff con las reglas de seguridad de Bandit en Python y ESLint en el frontend, que prohíbe `eval` e insertar HTML directo | `ruff check` y `npm run lint` en la integración continua; SonarQube a mano antes de cada entrega |
+| E6 | Librerías con versión fija y revisadas | Versiones exactas en `requirements.txt` y `package-lock.json` | `pip-audit` en cada pull request y `npm audit` a mano. En noviembre `pip-audit` encontró tres vulnerabilidades en Pillow y se actualizó a 13.0.0 |
 
 ## 4. Datos personales (Ley N.º 21.719)
 
