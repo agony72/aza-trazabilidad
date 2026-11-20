@@ -183,13 +183,14 @@ Usamos Crystal Clear. En el repositorio eso se traduce en:
 
 - `main` siempre tiene que funcionar. Cada tarea se hace en una rama propia (por ejemplo
   `feat/exportar-expediente-pdf` o `fix/filtro-turno`) y entra a `main` con un pull
-  request que revisa otro integrante.
-- Una tarea está terminada cuando la revisó otro integrante, las pruebas pasan y cumple
-  los criterios de aceptación de su historia de usuario.
+  request. Hasta ahora los fusionó quien los abrió; desde el 24 de noviembre
+  cada uno lo revisa otro integrante antes de fusionarlo.
+- Una tarea está terminada cuando las pruebas pasan, cumple los criterios de aceptación
+  de su historia de usuario y otro integrante revisó el pull request.
 - Los mensajes de commit van en español, en presente y con un solo tema, por ejemplo
   `Agrega exportación del expediente`.
-- Las ramas llevan un prefijo según el tipo de cambio: `feat/`, `fix/`, `perf/`, `test/`,
-  `docs/` o `ci/`.
+- Las ramas llevan un prefijo según el tipo de cambio: `feat/`, `fix/`, `perf/`,
+  `refactor/`, `test/`, `docs/` o `ci/`.
 - Cada pull request pasa por GitHub Actions (`.github/workflows/ci.yml`): ruff, ESLint,
   TypeScript, las pruebas del backend sobre PostgreSQL, las del agente y del frontend, la
   especificación OpenAPI y pip-audit. Si algo falla, no se fusiona.
@@ -207,6 +208,5 @@ Responsables por módulo:
 Estos valores no son datos de Aceros AZA. Los definimos nosotros para poder armar el
 prototipo y hay que confirmarlos con la empresa: turnos de 8 horas desde las 07:00, las
 tolerancias de las recetas, cuánto tiempo se guardan las imágenes (90 días) y la
-identidad del operador (365 días), y que el lote y el operador en curso se configuren
-en el agente de la planta. La mayoría se cambia en `backend/config/settings/base.py`;
+identidad del operador (365 días). La mayoría se cambia en `backend/config/settings/base.py`;
 los umbrales de las alarmas se cambian desde **Configuración → Alarmas**.
