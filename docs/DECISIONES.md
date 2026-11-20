@@ -72,7 +72,8 @@ operador inicia sesión una vez por turno.
 El diseño inicial tenía los módulos `cuentas`, `recetas`, `produccion`, `inspecciones`,
 `monitoreo`, `calidad`, `alarmas`, `auditoria` y `agente_planta`. Agregamos dos más:
 `captura`, para las claves de los equipos de la planta, y `core`, para lo que comparten
-todos (permisos, registros que no se modifican, formato de errores).
+todos (permisos, registros que no se modifican, formato de errores). Después agregamos
+`demo`, que carga los datos de demostración (ver la decisión 12).
 
 ## 5. Metodología: Crystal Clear
 
@@ -156,3 +157,27 @@ agente.
   algo anda mal. Cuando la línea se detiene la cámara no dispara y no llegan datos.
   Encender o apagar la captura sigue siendo cosa de APP-AZA: el sistema web no controla
   la cámara.
+
+## 12. Módulos en capas y señales entre ellos
+
+Al dibujar los paquetes con las importaciones reales vimos que `core` importaba a casi
+todos los demás y que `inspecciones`, `alarmas` y `calidad` se importaban entre sí. Así
+un cambio en un módulo podía romper otro que no tenía nada que ver.
+
+- Los módulos quedan en capas: cada uno importa solo a los de abajo y `core` no importa
+  a ninguno.
+- Cuando una capa baja tiene que avisar a una alta usamos una señal de Django. La ingesta
+  avisa cada inspección nueva y el motor de alarmas la escucha; los permisos avisan un
+  acceso denegado y la bitácora lo registra.
+- Los datos de demostración pasan a su propio módulo, `demo`, del que nadie depende.
+- `core/tests/test_arquitectura.py` falla si aparece un ciclo, si `core` importa a otro
+  módulo o si alguien depende de `demo`.
+
+## 13. Sin conexiones persistentes en el servidor de desarrollo
+
+En la prueba de estrés con 80 usuarios PostgreSQL se quedó sin conexiones. `runserver`
+atiende cada solicitud en un hilo nuevo y, con `CONN_MAX_AGE` en 60 s, cada hilo dejaba su
+conexión abierta. En desarrollo usamos `CONN_MAX_AGE = 0`: cada solicitud abre y cierra la
+suya. La ingesta queda un poco más lenta, pero muy bajo su meta de 500 ms. En producción se
+mantiene en 60 s, porque Gunicorn trabaja con un número fijo de procesos y las conexiones
+no crecen sin límite.
