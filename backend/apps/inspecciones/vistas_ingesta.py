@@ -38,7 +38,7 @@ class VistaIngesta(APIView):
 
 
 class RegistrarInspeccionVista(VistaIngesta):
-    """POST /ingesta/inspecciones/ — 201 si es nueva, 200 si es reenvío (idempotente)."""
+    """POST /ingesta/inspecciones/: 201 si es nueva, 200 si es reenvío (idempotente)."""
 
     @extend_schema(
         summary="Registrar un resultado de inspección",
@@ -64,7 +64,7 @@ class RegistrarInspeccionVista(VistaIngesta):
 
 
 class EvidenciaInspeccionVista(VistaIngesta):
-    """POST /ingesta/inspecciones/<id>/evidencia/ — multipart con el campo `imagen`."""
+    """POST /ingesta/inspecciones/<id>/evidencia/: multipart con el campo `imagen`."""
 
     parser_classes = [MultiPartParser]
 
@@ -87,7 +87,7 @@ class EvidenciaInspeccionVista(VistaIngesta):
 
 
 class EstadoAgenteVista(VistaIngesta):
-    """POST /ingesta/estado/ — el agente informa su cola local de pendientes."""
+    """POST /ingesta/estado/: el agente informa su cola local de pendientes."""
 
     @extend_schema(summary="Informar el estado de la cola local", request=EstadoAgenteSerializer, responses={204: None})
     def post(self, request, version=None):
@@ -103,7 +103,7 @@ class EstadoAgenteVista(VistaIngesta):
 
 
 class RecetaVigenteVista(VistaIngesta):
-    """GET /ingesta/lotes/<codigo>/receta-vigente/ — receta activa para un lote."""
+    """GET /ingesta/lotes/<codigo>/receta-vigente/: receta activa para un lote."""
 
     @extend_schema(summary="Receta vigente de un lote", responses=OpenApiTypes.OBJECT)
     def get(self, request, codigo, version=None):
@@ -114,7 +114,7 @@ class RecetaVigenteVista(VistaIngesta):
 
 
 class LoteEnCursoVista(VistaIngesta):
-    """GET /ingesta/lote-en-curso/ — el lote que el operador dejó en curso y su tolerancia."""
+    """GET /ingesta/lote-en-curso/: el lote que el operador dejó en curso y su tolerancia."""
 
     @extend_schema(summary="Lote en curso de la línea", responses=OpenApiTypes.OBJECT)
     def get(self, request, version=None):

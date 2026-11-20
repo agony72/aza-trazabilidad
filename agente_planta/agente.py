@@ -1,8 +1,8 @@
 """
-Agente de planta — envío confiable de resultados al repositorio central.
+Agente de planta: envía al servidor los resultados de la cámara.
 
-Se instala en el equipo industrial junto al sistema de captura (APP-AZA) y no
-modifica su arquitectura. Solo usa la biblioteca estándar de Python.
+Se instala en el PC de la planta, al lado de APP-AZA, sin cambiar nada de ese
+programa. Solo usa la biblioteca estándar de Python.
 
 Flujo:
 1. Cada resultado se guarda primero en una cola local SQLite (nada se pierde si cae la red).

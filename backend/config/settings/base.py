@@ -226,7 +226,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "AZA Trazabilidad — API",
+    "TITLE": "API de AZA Trazabilidad",
     "DESCRIPTION": (
         "Interfaz de programación del Sistema Web de Monitoreo y Trazabilidad. "
         "Las rutas /ingesta/ son de uso exclusivo del sistema de captura y se "

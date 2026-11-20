@@ -35,7 +35,7 @@ if not settings.API_DOCS_PUBLICA:
     esquema = staff_member_required(esquema)
     documentacion = staff_member_required(documentacion)
 
-admin.site.site_header = "AZA Trazabilidad — administración técnica"
+admin.site.site_header = "Administración de AZA Trazabilidad"
 admin.site.site_title = "AZA Trazabilidad"
 
 urlpatterns = [

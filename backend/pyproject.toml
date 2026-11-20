@@ -1,7 +1,7 @@
 [project]
 name = "aza-trazabilidad-backend"
 version = "0.2.0"
-description = "Backend del Sistema Web de Monitoreo y Trazabilidad — Aceros AZA / Robotic Systems Chile"
+description = "Backend del Sistema Web de Monitoreo y Trazabilidad de Aceros AZA"
 requires-python = ">=3.12"
 
 # Convención de estilo verificada por análisis estático.
