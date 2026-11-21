@@ -23,7 +23,7 @@ select = [
     "C4",       # comprensiones
 ]
 ignore = [
-    "DJ001",    # CharField null=True en uri_evidencia es deliberado: NULL distingue «sin evidencia» en el trigger
+    "DJ001",    # CharField null=True en uri_evidencia es deliberado: NULL distingue "sin evidencia" en el trigger
     "DJ008",    # no todos los modelos necesitan __str__ distinto
     "SIM108",
     "B007",     # preferimos nombrar la variable del ciclo aunque no se use, en vez de dejar un guion bajo

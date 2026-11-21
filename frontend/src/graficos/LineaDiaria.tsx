@@ -33,14 +33,14 @@ export function LineaDiaria({ puntos, unidad, dominio, titulo, alto = 220 }: Pro
   const y = (v: number) => M.arriba + altoUtil - ((v - d0) / (d1 - d0 || 1)) * altoUtil;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => d0 + (d1 - d0) * f);
 
-  // Los días con datos insuficientes cortan la línea en vez de inventar un valor.
+  // Los días con pocos datos cortan la línea.
   let trazo = "";
   puntos.forEach((p, i) => {
     if (p.valor === null) return;
     const anterior = puntos[i - 1];
     trazo += `${i === 0 || !anterior || anterior.valor === null ? "M" : "L"} ${x(i)} ${y(p.valor)} `;
   });
-  // Área bajo la línea solo cuando la serie no tiene huecos: no se rellena lo que no se midió.
+  // El área bajo la línea se dibuja solo si la serie no tiene huecos.
   const completos = puntos.every((p) => p.valor !== null) && puntos.length > 1;
   const area = completos ? `${trazo} L ${x(puntos.length - 1)} ${y(d0)} L ${x(0)} ${y(d0)} Z` : null;
   const cadaCuanto = Math.max(1, Math.ceil(puntos.length / Math.max(2, Math.floor(anchoUtil / 70))));

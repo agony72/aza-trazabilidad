@@ -1,4 +1,4 @@
--- 04 · Restricciones de unicidad, de dominio e índices
+-- 04. Restricciones de unicidad, de dominio e índices
 -- Las reglas de negocio se declaran en la base de datos, no solo en la
 -- aplicación: aunque alguien opere la base por fuera, no puede romperlas.
 

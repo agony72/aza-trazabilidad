@@ -10,7 +10,7 @@ qué le muestra al operador, y así diseñar el sistema web a partir de lo que y
 |------------------------|-------------------------|-----------------------------------|
 | Una imagen grande con el ángulo dibujado | `ui/app.py`, función `_display_analysis_result` | El dial de la pantalla de planta, y la imagen en el detalle de cada inspección |
 | Un texto con el ángulo y el número de cuadro | `ui/app.py` | El ángulo en grande, el resultado y una frase que lo explica |
-| Una barra abajo con el operador, si la cámara está en operación o en espera, la temperatura y el espacio usado | `ui/app.py`, función `actualizar_barra_estado` | El indicador «Captura en línea», que siempre está visible |
+| Una barra abajo con el operador, si la cámara está en operación o en espera, la temperatura y el espacio usado | `ui/app.py`, función `actualizar_barra_estado` | El indicador "Captura en línea", que siempre está visible |
 | Un aviso grande de APROBADO o RECHAZADO | `ui/components.py`, clase `HMIOverlay` | La etiqueta del resultado y el borde que se ilumina cuando llega un batch nuevo |
 | Un panel con los últimos 20 registros y las líneas de tolerancia | `ui/dashboard.py` | El gráfico de los últimos 20 batches con la franja de tolerancia |
 
@@ -35,7 +35,7 @@ planta cuando cambia la orden de producción.
 
 - El 0° está arriba y el ángulo crece en sentido horario (`_angle_endpoint` calcula
   `90 - angle`). El dial del sistema web usa la misma convención.
-- La imagen divide el plato en cuatro cuadrantes y marca como «ÓPTIMO – EN RANGO» el
+- La imagen divide el plato en cuatro cuadrantes y marca como "ÓPTIMO – EN RANGO" el
   tramo de 0° a 90° (`is_optimal_angle`). Las recetas de la demo usan esa tolerancia
   como base.
 - Como el plato es circular, 355° está a 5° del 0°. El sistema web calcula todas las
@@ -57,7 +57,7 @@ cualquier detección fallida cuenta como baja.
 Hay otros detalles de ese archivo que tuvimos que considerar:
 
 - Cuando la cámara no detecta la salida o el plato, la carpeta igual se crea, pero sin
-  ángulo. El sistema web registra ese batch como «no concluyente» para que no se pierda.
+  ángulo. El sistema web registra ese batch como "no concluyente" para que no se pierda.
 - El archivo puede traer el valor `NaN`, que no es JSON válido; el agente lo cambia por
   un valor vacío.
 - El archivo se escribe al final del análisis, así que el agente espera a que esté

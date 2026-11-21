@@ -66,12 +66,12 @@ sobre `--superficie-3`, y lo oscurecimos a `#656d77`.
 | Componente | Cómo se usa |
 |------------|-------------|
 | Estado de una inspección | Etiqueta con ícono, texto y color: Aprobado, Rechazado, No concluyente o Sin receta. |
-| Botón principal | Uno por pantalla o ventana. La excepción es el «Guardar» que aparece en cada fila editada de una tabla. |
+| Botón principal | Uno por pantalla o ventana. La excepción es el "Guardar" que aparece en cada fila editada de una tabla. |
 | Tarjeta | Título de 16 px, nota opcional de 12 px y 20 px de margen interior. |
 | Tabla | Encabezado de 12 px en gris tenue y filas de 44 px. Cuando hay detalle, se abre haciendo clic en cualquier parte de la fila. |
 | Panel lateral | Muestra el detalle de un registro sin perder la lista. Se cierra con Escape o haciendo clic afuera. |
 | Ventana de diálogo | Para confirmar algo o para formularios cortos. Escape cancela. |
-| Filtros | Todos en una barra y se aplican apenas cambian, sin botón «Aplicar». |
+| Filtros | Todos en una barra y se aplican apenas cambian, sin botón "Aplicar". |
 | Dial | 0° arriba y en sentido horario, igual que el sistema de la cámara. Muestra los cuadrantes, la zona de tolerancia y la aguja del color del resultado. |
 | Gráfico de tendencia | Línea gris, marcas con forma distinta según el resultado (círculo, rombo o anillo), franja de tolerancia y detalle al pasar el mouse. Un batch sin medición se marca abajo y corta la línea. |
 

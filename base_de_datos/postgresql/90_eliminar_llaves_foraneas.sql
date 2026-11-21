@@ -1,4 +1,4 @@
--- 90 · Eliminación de llaves foráneas
+-- 90. Eliminación de llaves foráneas
 -- Paso previo obligatorio para eliminar las tablas en cualquier orden (91).
 -- IF EXISTS permite ejecutar el script más de una vez sin error.
 

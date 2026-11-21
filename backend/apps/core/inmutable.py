@@ -69,7 +69,7 @@ def solo_en_postgresql(sql: str):
 
     def ejecutar(apps, schema_editor):
         if schema_editor.connection.vendor == "postgresql":
-            # Sin parámetros: el SQL de los triggers usa «%» de PL/pgSQL, no marcadores de psycopg.
+            # Sin parámetros: el SQL de los triggers usa "%" de PL/pgSQL, no marcadores de psycopg.
             schema_editor.execute(sql, params=None)
 
     return ejecutar

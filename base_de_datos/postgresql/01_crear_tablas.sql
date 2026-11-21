@@ -1,5 +1,5 @@
--- 01 · Creación de tablas del Sistema de Monitoreo y Trazabilidad (Aceros AZA)
--- Motor: PostgreSQL 16. Ejecutar en orden: 01 → 02 → 03 → 04 → 05 (→ 06 datos).
+-- 01. Creación de tablas del Sistema de Monitoreo y Trazabilidad (Aceros AZA)
+-- Motor: PostgreSQL 16. Ejecutar en orden: 01, 02, 03, 04 y 05 (y 06 si se quieren datos).
 --
 -- Las tablas se crean sin claves: las primarias van en 02 y las foráneas en 03,
 -- para poder crearlas y eliminarlas por separado.
