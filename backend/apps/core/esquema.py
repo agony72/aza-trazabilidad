@@ -32,5 +32,5 @@ class ClaveServicioEsquema(OpenApiAuthenticationExtension):
             "type": "apiKey",
             "in": "header",
             "name": "Authorization",
-            "description": "Formato: «ClaveServicio <clave>». Se emite en Configuración > Equipos de captura.",
+            "description": "Formato: 'ClaveServicio <clave>'. Se emite en Configuración > Equipos de captura.",
         }

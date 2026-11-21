@@ -18,7 +18,7 @@ interface Props {
 
 const M = { arriba: 12, derecha: 48, abajo: 12, izquierda: 40 };
 
-/** Forma distinta por estado: la identidad nunca depende solo del color. */
+/** Cada estado tiene una forma distinta, para no depender solo del color. */
 function Marca({ x, y, estado, r = 4.5 }: { x: number; y: number; estado: Estado; r?: number }) {
   const color = COLOR_ESTADO[estado];
   switch (estado) {
@@ -71,7 +71,7 @@ export function Tendencia({ puntos, limiteMin, limiteMax, alto = 200, alSeleccio
   const x = (i: number) => M.izquierda + (puntos.length > 1 ? i * paso : anchoUtil / 2);
   const y = (v: number) => M.arriba + altoUtil - ((v - d0) / (d1 - d0 || 1)) * altoUtil;
   const ticks = [...Array(Math.round((d1 - d0) / pasoEje) + 1).keys()].map((i) => d0 + i * pasoEje);
-  // Un batch sin medición se marca sobre el eje inferior y corta la línea: no se inventa un ángulo.
+  // Un batch sin medición se marca abajo, en el eje, y corta la línea porque no tiene ángulo.
   const yDe = (p: PuntoTendencia) => (p.angulo_salida === null ? alto - M.abajo : y(valor(p.angulo_salida)));
   const linea = puntos
     .map((p, i) => {

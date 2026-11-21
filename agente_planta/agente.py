@@ -49,7 +49,7 @@ PATRON_GATILLO = re.compile(r"^Trigger_(\d+)_(\d{8})_(\d{6})$")
 log = logging.getLogger("agente")
 
 # Rechazos del servidor que se deben a la configuración del equipo, no al dato:
-# se apartan para no trabar la cola y se recuperan con «reencolar» al corregirla.
+# se apartan para no trabar la cola y se recuperan con "reencolar" al corregirla.
 CODIGOS_CONFIGURACION = {"lote_no_registrado", "lote_cerrado", "receta_no_corresponde", "sin_lote_en_curso"}
 
 
@@ -346,7 +346,7 @@ class Despachador:
                     if error.codigo in CODIGOS_CONFIGURACION:
                         log.error(
                             "Resultado apartado (gatillo %s): %s. Revise el lote en la pantalla de planta "
-                            "y ejecute «python agente.py reencolar --lote CODIGO».",
+                            "y ejecute 'python agente.py reencolar --lote CODIGO'.",
                             gatillo,
                             error,
                         )

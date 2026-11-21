@@ -1,4 +1,4 @@
--- 91 · Eliminación de tablas (DESTRUCTIVO: solo para reconstruir un entorno de prueba)
+-- 91. Eliminación de tablas (DESTRUCTIVO: solo para reconstruir un entorno de prueba)
 -- Ejecutar después de 90. Se eliminan primero los triggers de inmutabilidad,
 -- que de otro modo impedirían borrar las filas protegidas.
 

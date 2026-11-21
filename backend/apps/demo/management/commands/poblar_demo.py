@@ -91,9 +91,9 @@ class Command(BaseCommand):
         self.escribir_clave_agente(clave)
 
         self.stdout.write(self.style.SUCCESS("Datos de demostración cargados."))
-        self.stdout.write(f"  Inspecciones: {Inspeccion.objects.count()}  ·  Lotes: {Lote.objects.count()}")
+        self.stdout.write(f"  Inspecciones: {Inspeccion.objects.count()}  |  Lotes: {Lote.objects.count()}")
         self.stdout.write(f"  Evidencias eliminadas por retención: {resumen.evidencias_eliminadas}")
-        self.stdout.write("  Cuentas de prueba: ver README.md, sección «Cómo iniciarlo».")
+        self.stdout.write("  Cuentas de prueba: ver README.md, sección 'Cómo iniciarlo'.")
 
     @staticmethod
     def recrear_datos_base():

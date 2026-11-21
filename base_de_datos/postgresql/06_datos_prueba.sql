@@ -1,6 +1,6 @@
--- 06 · Datos de prueba mínimos (SIMULADOS: no son registros reales de Aceros AZA)
+-- 06. Datos de prueba mínimos (SIMULADOS: no son registros reales de Aceros AZA)
 -- Las tolerancias son ilustrativas: la tabla de recetas de la planta está vacía.
--- Se toma como base el rango «óptimo» de 0° a 90° que marca el sistema de captura.
+-- Se toma como base el rango "óptimo" de 0° a 90° que marca el sistema de captura.
 -- Para un escenario completo (un mes de inspecciones, evidencia, alarmas) use:
 --     python manage.py poblar_demo --reiniciar
 

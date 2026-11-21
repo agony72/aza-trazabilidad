@@ -23,7 +23,7 @@ Equipo: Mauricio Contreras, Daniel del Real y Matías Sáenz.
 
 Hace falta tener instalado:
 
-- Python 3.12 o superior (<https://www.python.org>, marcando «Add python.exe to PATH»).
+- Python 3.12 o superior (<https://www.python.org>, marcando "Add python.exe to PATH").
 - Node.js 20.19 o superior (<https://nodejs.org>, versión LTS).
 
 PostgreSQL es opcional. Sin él, el prototipo usa SQLite y funciona igual para probarlo.
@@ -120,11 +120,11 @@ La regla que decide si un batch se aprueba está en `inspecciones/dominio.py`.
 
 ## Conectar con la planta real
 
-En la demo, la «planta» es un simulador. En la empresa, el agente lee directamente las
+En la demo, la "planta" es un simulador. En la empresa, el agente lee directamente las
 carpetas que el sistema actual de la cámara (APP-AZA) ya escribe por cada batch, sin
 tener que modificarlo:
 
-1. En **Configuración → Equipos de captura** se genera la clave del PC de la planta y se
+1. En **Configuración > Equipos de captura** se genera la clave del PC de la planta y se
    copia en `agente_planta/.env`, junto con la dirección `https://` del servidor.
    El lote no se configura ahí: el operador lo inicia desde la pantalla de planta y el
    servidor asocia cada resultado al lote que estaba en curso a la hora en que se midió.
@@ -134,7 +134,7 @@ tener que modificarlo:
    carga también lo anterior.
 3. Se deja programado para que arranque junto con el equipo.
 
-Si la cámara no logra medir un batch, igual se registra como «no concluyente», así que
+Si la cámara no logra medir un batch, igual se registra como "no concluyente", así que
 ningún batch se pierde. Si llegan resultados de un momento en que no había lote en curso,
 el agente los guarda aparte y se recuperan con `python agente.py reencolar --lote CODIGO`.
 
@@ -209,4 +209,4 @@ Estos valores no son datos de Aceros AZA. Los definimos nosotros para poder arma
 prototipo y hay que confirmarlos con la empresa: turnos de 8 horas desde las 07:00, las
 tolerancias de las recetas, cuánto tiempo se guardan las imágenes (90 días) y la
 identidad del operador (365 días). La mayoría se cambia en `backend/config/settings/base.py`;
-los umbrales de las alarmas se cambian desde **Configuración → Alarmas**.
+los umbrales de las alarmas se cambian desde **Configuración > Alarmas**.
