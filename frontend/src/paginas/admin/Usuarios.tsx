@@ -9,6 +9,7 @@ import { Aviso, CabeceraPagina, Campo, Cargando, Dialogo, MensajeError, Paginaci
 import { useSesion } from "../../sesion/SesionContexto";
 import { faltasClave } from "../../utilidades/clave";
 import { hace } from "../../utilidades/formato";
+import { useValorDiferido } from "../../utilidades/useValorDiferido";
 
 const REGLAS_CLAVE = "Al menos 12 caracteres, con mayúsculas, minúsculas, un número y un carácter especial.";
 
@@ -19,14 +20,15 @@ export function Usuarios() {
   const clienteConsultas = useQueryClient();
   const [pagina, setPagina] = useState(1);
   const [buscar, setBuscar] = useState("");
+  const buscarDiferido = useValorDiferido(buscar);
   const [editando, setEditando] = useState<Usuario | "nuevo" | null>(null);
   const [claveDe, setClaveDe] = useState<Usuario | null>(null);
   // Desactivar deja a la persona sin acceso, así que se confirma antes, igual que con recetas y equipos.
   const [desactivando, setDesactivando] = useState<Usuario | null>(null);
 
   const usuarios = useQuery({
-    queryKey: ["usuarios", pagina, buscar],
-    queryFn: () => api<Pagina<Usuario>>("/usuarios/", { parametros: { pagina, buscar } }),
+    queryKey: ["usuarios", pagina, buscarDiferido],
+    queryFn: () => api<Pagina<Usuario>>("/usuarios/", { parametros: { pagina, buscar: buscarDiferido.trim() } }),
     placeholderData: keepPreviousData,
   });
   // Los perfiles salen del backend para que el selector no quede desfasado si se agrega uno.
