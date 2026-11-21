@@ -19,6 +19,7 @@ export function Equipos() {
   const [nombre, setNombre] = useState("");
   const [claveEmitida, setClaveEmitida] = useState<{ equipo: string; clave: string } | null>(null);
   const [revocando, setRevocando] = useState<EquipoCaptura | null>(null);
+  const [rotando, setRotando] = useState<EquipoCaptura | null>(null);
 
   const equipos = useQuery({ queryKey: ["equipos"], queryFn: () => api<Pagina<EquipoCaptura>>("/equipos/") });
   const refrescar = () => void clienteConsultas.invalidateQueries({ queryKey: ["equipos"] });
@@ -36,6 +37,7 @@ export function Equipos() {
     mutationFn: (equipo: EquipoCaptura) => api<EquipoCaptura>(`/equipos/${equipo.id}/emitir-clave/`, { metodo: "POST" }),
     // La clave completa solo viene en esta respuesta, por eso se guarda en el estado para mostrarla una vez.
     onSuccess: (respuesta) => {
+      setRotando(null);
       setClaveEmitida({ equipo: respuesta.nombre, clave: respuesta.clave ?? "" });
       refrescar();
     },
@@ -52,8 +54,24 @@ export function Equipos() {
 
   async function copiar() {
     if (!claveEmitida) return;
-    await navigator.clipboard.writeText(claveEmitida.clave);
-    notificar("Clave copiada al portapapeles");
+    // Sin HTTPS el navegador no deja usar el portapapeles; en ese caso se copia a mano.
+    try {
+      await navigator.clipboard.writeText(claveEmitida.clave);
+      notificar("Clave copiada al portapapeles");
+    } catch {
+      notificar("No se pudo copiar. Seleccione la clave y cópiela a mano.", "error");
+    }
+  }
+
+  // Rotar corta la conexión de la planta hasta que el agente tenga la clave nueva, por eso se confirma.
+  function pedirClave(equipo: EquipoCaptura) {
+    if (equipo.tiene_clave) setRotando(equipo);
+    else emitir.mutate(equipo);
+  }
+
+  function cerrarRotacion() {
+    setRotando(null);
+    emitir.reset();
   }
 
   return (
@@ -68,7 +86,7 @@ export function Equipos() {
           </button>
         }
       />
-      <MensajeError error={equipos.error ?? emitir.error} />
+      <MensajeError error={equipos.error ?? (rotando ? null : emitir.error)} />
       <section className="tarjeta">
         {equipos.isPending ? (
           <Cargando />
@@ -101,7 +119,7 @@ export function Equipos() {
                     </td>
                     <td>
                       <div className="fila" style={{ gap: 4 }}>
-                        <button type="button" className="boton boton--fantasma boton--chico" onClick={() => emitir.mutate(e)}>
+                        <button type="button" className="boton boton--fantasma boton--chico" disabled={emitir.isPending} onClick={() => pedirClave(e)}>
                           <KeyRound size={14} aria-hidden="true" />
                           {e.tiene_clave ? "Rotar clave" : "Emitir clave"}
                         </button>
@@ -140,9 +158,27 @@ export function Equipos() {
       </Dialogo>
 
       <Dialogo
+        abierto={rotando !== null}
+        titulo={`Rotar la clave de ${rotando?.nombre ?? ""}`}
+        alCerrar={cerrarRotacion}
+        acciones={
+          <>
+            <button type="button" className="boton boton--secundario" onClick={cerrarRotacion}>Cancelar</button>
+            <button type="button" className="boton boton--primario" disabled={emitir.isPending} onClick={() => rotando && emitir.mutate(rotando)}>
+              Rotar clave
+            </button>
+          </>
+        }
+      >
+        <MensajeError error={emitir.error} />
+        <p>La clave actual deja de funcionar en este momento. El equipo guardará sus resultados en la cola local hasta que se configure la clave nueva en el agente.</p>
+      </Dialogo>
+
+      {/* La clave no se vuelve a mostrar: este diálogo solo se cierra con el botón, no con Escape ni con un clic fuera. */}
+      <Dialogo
         abierto={claveEmitida !== null}
         titulo={`Credencial de ${claveEmitida?.equipo ?? ""}`}
-        alCerrar={() => setClaveEmitida(null)}
+        alCerrar={() => undefined}
         acciones={
           <>
             <button type="button" className="boton boton--secundario" onClick={() => void copiar()}>
@@ -167,12 +203,13 @@ export function Equipos() {
         acciones={
           <>
             <button type="button" className="boton boton--secundario" onClick={() => setRevocando(null)}>Cancelar</button>
-            <button type="button" className="boton boton--peligro" onClick={() => revocando && revocar.mutate(revocando)}>
+            <button type="button" className="boton boton--peligro" disabled={revocar.isPending} onClick={() => revocando && revocar.mutate(revocando)}>
               Revocar credencial
             </button>
           </>
         }
       >
+        <MensajeError error={revocar.error} />
         <p>El equipo dejará de poder enviar resultados de inmediato. Sus resultados se acumularán en la cola local hasta que tenga una clave nueva.</p>
       </Dialogo>
     </div>
