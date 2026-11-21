@@ -2,12 +2,12 @@
  * Guía de estilos de AZA Trazabilidad (detalle en docs/GUIA_ESTILOS.md)
  *
  * Reglas (iguales en todas las pantallas):
- *  · Una sola familia tipográfica: Inter, con cifras tabulares.
- *  · Siete tamaños y tres pesos. Nada fuera de esta escala.
- *  · Espaciado en múltiplos de 4 px.
- *  · Un solo color de acento para lo interactivo. Verde, rojo, ámbar y gris
+ *  - Una sola familia tipográfica: Inter, con cifras tabulares.
+ *  - Siete tamaños y tres pesos. Nada fuera de esta escala.
+ *  - Espaciado en múltiplos de 4 px.
+ *  - Un solo color de acento para lo interactivo. Verde, rojo, ámbar y gris
  *    se reservan para el estado de una inspección y siempre van con texto.
- *  · Dos temas equivalentes (grafito y claro). Ninguna pantalla cambia de tema.
+ *  - Dos temas equivalentes (grafito y claro). Ninguna pantalla cambia de tema.
  */
 
 :root {

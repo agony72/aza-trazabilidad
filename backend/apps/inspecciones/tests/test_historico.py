@@ -99,7 +99,7 @@ def test_un_numero_negativo_no_se_altera():
 
 @pytest.mark.parametrize(("valor", "esperado"), [(Decimal("99.43"), "99,43"), (Decimal("-1.50"), "-1,50"), (85, "85")])
 def test_los_numeros_salen_con_coma_decimal_para_excel_en_chile(valor, esperado):
-    # El archivo usa «;» como separador para Excel con configuración chilena, que lee la coma como decimal.
+    # El archivo usa ";" como separador para Excel con configuración chilena, que lee la coma como decimal.
     assert celda_segura(valor) == esperado
 
 

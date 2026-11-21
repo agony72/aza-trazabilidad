@@ -1,4 +1,4 @@
--- 02 · Llaves primarias
+-- 02. Llaves primarias
 -- Cada tabla usa un identificador numérico simple; las claves con significado
 -- de negocio (código de lote, gatillo + fecha) se declaran únicas en 04.
 -- Con claves simples no hay dependencias parciales (segunda forma normal).

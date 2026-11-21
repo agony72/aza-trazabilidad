@@ -11,7 +11,7 @@ class SesionAutenticacion(SessionAuthentication):
 
     La usamos en vez de un JWT porque JavaScript no puede leer la cookie, y al cerrar
     sesión queda invalidada de inmediato en el servidor. Sin sesión se responde 401 (y no
-    403) para que el frontend distinga «no ha iniciado sesión» de «no tiene permiso».
+    403) para que el frontend distinga "no ha iniciado sesión" de "no tiene permiso".
     """
 
     def authenticate_header(self, request):

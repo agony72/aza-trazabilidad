@@ -183,8 +183,8 @@ class IngestaSerializer(serializers.Serializer):
 def normalizar_confianza(texto: str) -> str:
     """
     El sistema de captura informa la confianza con detalle. La de la salida llega
-    como «ALTA (2/3)», «MEDIA (solo D)», «BAJA (solo C)» o «NO DETECTADO»; la del
-    ángulo, como «ALTA», «MEDIA», «SIN_SENAL», «SIN_CIRCULO» o «SIN_FONDO_PREVIO».
+    como "ALTA (2/3)", "MEDIA (solo D)", "BAJA (solo C)" o "NO DETECTADO"; la del
+    ángulo, como "ALTA", "MEDIA", "SIN_SENAL", "SIN_CIRCULO" o "SIN_FONDO_PREVIO".
     Se conserva el nivel; una detección fallida cuenta como confianza baja.
     """
     limpio = texto.strip().lower()

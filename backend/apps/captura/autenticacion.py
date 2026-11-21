@@ -25,7 +25,7 @@ class CredencialServicioAutenticacion(BaseAuthentication):
     def authenticate(self, request):
         cabecera = request.headers.get("Authorization", "")
         esquema, espacio, clave = cabecera.partition(" ")
-        # La cabecera esperada es «ClaveServicio <clave>»; cualquier otra cosa se rechaza y queda registrada.
+        # La cabecera esperada es "ClaveServicio <clave>"; cualquier otra cosa se rechaza y queda registrada.
         if esquema != ESQUEMA or not clave.strip():
             self.rechazar(request, "sin credencial")
         equipo = credenciales.verificar(clave.strip())

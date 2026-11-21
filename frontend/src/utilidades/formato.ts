@@ -22,7 +22,7 @@ const hora = new Intl.DateTimeFormat("es-CL", {
 });
 const diaMes = new Intl.DateTimeFormat("es-CL", { timeZone: ZONA, day: "2-digit", month: "short" });
 
-/** «09-10-2026 17:55:41»: sin coma, para que no se quiebre en las tablas. */
+/** "09-10-2026 17:55:41": sin coma, para que no se quiebre en las tablas. */
 export function formatearFechaHora(iso?: string | null): string {
   if (!iso) return "—";
   const partes = Object.fromEntries(fechaHora.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
@@ -31,7 +31,7 @@ export function formatearFechaHora(iso?: string | null): string {
 export const formatearFecha = (iso?: string | null) => (iso ? fechaCorta.format(new Date(iso)) : "—");
 export const formatearHora = (iso?: string | null) => (iso ? hora.format(new Date(iso)) : "—");
 const horaMinuto = new Intl.DateTimeFormat("es-CL", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hour12: false });
-/** «15:00»: para horarios como el inicio de un turno, donde los segundos sobran. */
+/** "15:00": para horarios como el inicio de un turno, donde los segundos sobran. */
 export const formatearHoraMinuto = (iso?: string | null) => (iso ? horaMinuto.format(new Date(iso)) : "—");
 export const formatearDiaMes = (iso: string) => diaMes.format(new Date(`${iso}T12:00:00`));
 
