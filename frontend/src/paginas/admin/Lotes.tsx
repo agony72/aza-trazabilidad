@@ -10,6 +10,7 @@ import { useNotificar } from "../../componentes/Notificaciones";
 import { Aviso, CabeceraPagina, Campo, Cargando, Dialogo, MensajeError, Paginacion, Vacio } from "../../componentes/ui";
 import { useSesion } from "../../sesion/SesionContexto";
 import { formatearFechaHora } from "../../utilidades/formato";
+import { useValorDiferido } from "../../utilidades/useValorDiferido";
 
 /** Lotes de producción. El supervisor consulta; el administrador registra y cierra. */
 export function Lotes() {
@@ -18,13 +19,14 @@ export function Lotes() {
   const clienteConsultas = useQueryClient();
   const [pagina, setPagina] = useState(1);
   const [codigo, setCodigo] = useState("");
+  const codigoDiferido = useValorDiferido(codigo);
   const [creando, setCreando] = useState(false);
   const [cerrando, setCerrando] = useState<Lote | null>(null);
   const admin = puede("administrar_lotes");
 
   const lotes = useQuery({
-    queryKey: ["lotes", pagina, codigo],
-    queryFn: () => api<Pagina<Lote>>("/lotes/", { parametros: { pagina, codigo } }),
+    queryKey: ["lotes", pagina, codigoDiferido],
+    queryFn: () => api<Pagina<Lote>>("/lotes/", { parametros: { pagina, codigo: codigoDiferido.trim() } }),
     placeholderData: keepPreviousData,
   });
 
