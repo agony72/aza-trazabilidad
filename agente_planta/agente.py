@@ -73,7 +73,11 @@ def cargar_env(ruta: Path) -> None:
         linea = linea.strip()
         if linea and not linea.startswith("#") and "=" in linea:
             clave, valor = linea.split("=", 1)
-            os.environ.setdefault(clave.strip(), valor.strip())
+            valor = valor.strip()
+            # Se aceptan valores entre comillas (CLAVE="valor"), como en otros archivos .env.
+            if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+                valor = valor[1:-1]
+            os.environ.setdefault(clave.strip(), valor)
 
 
 class Config:
@@ -151,7 +155,8 @@ class Cola:
 
     def siguiente(self):
         return self.db.execute(
-            "SELECT id, datos, imagen, intentos FROM pendientes ORDER BY fecha_hora, gatillo LIMIT 1"
+            # julianday() lleva la fecha a UTC: al pasar de -03:00 a -04:00 el texto ya no sirve para ordenar.
+            "SELECT id, datos, imagen, intentos FROM pendientes ORDER BY julianday(fecha_hora), gatillo LIMIT 1"
         ).fetchone()
 
     def confirmar(self, ident: int) -> None:
