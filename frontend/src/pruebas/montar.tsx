@@ -22,7 +22,7 @@ function json(estado: number, cuerpo: unknown) {
 
 /**
  * Reemplaza fetch por una API falsa. `responder` recibe la ruta sin /api/v1 ni parámetros y el método,
- * y devuelve el cuerpo de la respuesta; las llamadas quedan guardadas para revisarlas en la prueba.
+ * y devuelve el cuerpo de la respuesta (o una Response, para simular un error); las llamadas quedan guardadas para revisarlas en la prueba.
  */
 export function simularApi(capacidades: Capacidad[], responder: Respondedor): Llamada[] {
   const llamadas: Llamada[] = [];
@@ -35,14 +35,18 @@ export function simularApi(capacidades: Capacidad[], responder: Respondedor): Ll
     if (ruta === "/auth/sesion/") {
       return json(200, { id: 1, username: "prueba", nombre: "Persona de prueba", rol: { codigo: "ADMINISTRADOR", nombre: "Administrador" }, capacidades });
     }
-    return json(metodo === "POST" ? 201 : 200, responder(ruta, metodo));
+    const cuerpo = responder(ruta, metodo);
+    // Si la prueba entrega una Response armada (por ejemplo, un error), se usa tal cual.
+    if (cuerpo instanceof Response) return Promise.resolve(cuerpo);
+    return json(metodo === "POST" ? 201 : 200, cuerpo);
   });
   return llamadas;
 }
 
-export function montar(elemento: ReactElement, ruta: string) {
+/** `patron` es la ruta con parámetros (por ejemplo /expediente/:codigo); si se omite, se usa la ruta tal cual. */
+export function montar(elemento: ReactElement, ruta: string, patron?: string) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const camino = ruta.split("?")[0] ?? ruta;
+  const camino = patron ?? ruta.split("?")[0] ?? ruta;
   render(
     <QueryClientProvider client={cliente}>
       <ProveedorSesion>
