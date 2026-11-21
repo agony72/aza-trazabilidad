@@ -1,4 +1,4 @@
--- 05 · Inmutabilidad en la base de datos
+-- 05. Inmutabilidad en la base de datos
 --
 -- La aplicación ya impide editar o borrar, pero un registro de calidad debe
 -- resistir también a quien se conecta por fuera de ella. Estos triggers

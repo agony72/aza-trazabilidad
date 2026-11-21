@@ -20,7 +20,7 @@ function sector(desde: number, hasta: number, radio: number): string {
   return `M ${C} ${C} L ${x1} ${y1} A ${radio} ${radio} 0 ${grande} 1 ${x2} ${y2} Z`;
 }
 
-/** Ángulo acumulado para que la aguja gire siempre por el camino más corto (350° → 10° avanza 20°). */
+/** Ángulo acumulado para que la aguja gire siempre por el camino más corto (de 350° a 10° avanza 20°). */
 function useGiroCorto(angulo: number | null): number {
   const anterior = useRef<number | null>(null);
   // Sin medición, la aguja se oculta y conserva la última posición.

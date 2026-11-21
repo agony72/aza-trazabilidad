@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { formatearNumero } from "../utilidades/formato";
 
-/** Cifra que transita del valor anterior al nuevo: el cambio se percibe sin buscarlo. */
+/** Número animado: cuando cambia, pasa del valor anterior al nuevo para que se note. */
 export function CifraAnimada({ valor, decimales = 1 }: { valor: number; decimales?: number }) {
   const reducido = useReducedMotion();
   const [mostrado, setMostrado] = useState(valor);

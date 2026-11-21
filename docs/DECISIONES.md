@@ -13,7 +13,7 @@ Server. Lo que había que decidir era el motor, así que comparamos tres opcione
 | Criterio | PostgreSQL | MySQL / MariaDB | MongoDB |
 |----------|------------|-----------------|---------|
 | Relaciones entre tablas y transacciones | Completas | Completas | Limitadas |
-| Restricciones e índices parciales (por ejemplo, «solo una versión vigente por receta») | Sí | Restricciones desde MySQL 8.0.16, sin índices parciales | No aplica |
+| Restricciones e índices parciales (por ejemplo, "solo una versión vigente por receta") | Sí | Restricciones desde MySQL 8.0.16, sin índices parciales | No aplica |
 | Triggers que impiden editar o borrar registros | Sí | Sí, con limitaciones | No |
 | Guardar el JSON de la cámara y buscar dentro de él | Sí (JSONB con índice) | Sí, con menos opciones de índice | Sí |
 | Fechas con zona horaria | Sí | No en DATETIME | Sí |
@@ -22,7 +22,7 @@ Server. Lo que había que decidir era el motor, así que comparamos tres opcione
 Elegimos PostgreSQL porque es el único que cumple las dos cosas que más necesitamos en
 una sola base: que los registros de calidad no se puedan alterar y poder guardar el
 `metricas.json` completo que entrega la cámara. HeidiSQL se puede seguir usando para mirar
-los datos, eligiendo «PostgreSQL (TCP/IP)» al conectarse.
+los datos, eligiendo "PostgreSQL (TCP/IP)" al conectarse.
 
 El proyecto maneja tres tipos de datos:
 
@@ -103,7 +103,7 @@ encontramos tres cosas que habíamos supuesto mal:
 
 - El ángulo se mide con el 0° arriba y en sentido horario. El dial del prototipo usa esa
   misma convención.
-- El sistema marca como «óptimo» el rango de 0° a 90°. Las recetas de la demo parten de
+- El sistema marca como "óptimo" el rango de 0° a 90°. Las recetas de la demo parten de
   ahí, y no de los 170° a 190° que habíamos inventado al principio.
 - Como el plato es circular, 355° está a 5° del 0°, no a 355°. Todos los cálculos de
   distancia usan esa idea. Antes, con una resta normal, el resumen mostraba una desviación
@@ -111,7 +111,7 @@ encontramos tres cosas que habíamos supuesto mal:
 
 También vimos que la cámara informa la confianza de la medición como texto (por ejemplo
 `ALTA (2/3)` o `NO DETECTADO`). El sistema lo traduce a alta, media o baja, y si es baja
-el resultado queda «no concluyente».
+el resultado queda "no concluyente".
 
 ## 8. Diseño de la interfaz
 
@@ -123,8 +123,8 @@ resultado de una inspección. Las animaciones están solo donde algo cambia.
 
 ## 9. Ningún batch se pierde y un lote cerrado no cambia
 
-- Si la cámara no logra medir un batch, igual se registra, sin ángulo y como «no
-  concluyente». La base de datos solo permite que falte el ángulo en ese caso.
+- Si la cámara no logra medir un batch, igual se registra, sin ángulo y como "no
+  concluyente". La base de datos solo permite que falte el ángulo en ese caso.
 - Un lote cerrado no recibe inspecciones posteriores a su cierre, porque su expediente es
   el que se entregó. Lo que se midió antes del cierre sí entra, aunque llegue tarde.
 - Si el servidor rechaza resultados porque el lote estaba mal configurado en el PC de la
@@ -133,7 +133,7 @@ resultado de una inspección. Las animaciones están solo donde algo cambia.
 ## 10. Alarmas
 
 - El aviso de rechazos seguidos de la pantalla de planta usa el mismo umbral que la regla
-  configurada en **Configuración → Alarmas**.
+  configurada en **Configuración > Alarmas**.
 - La alarma de deriva avisa cuando el ángulo se aleja del centro durante cinco batches
   seguidos y ya va en la mitad del camino hacia el límite. Si solo oscila cerca del centro
   no avisa, porque eso no anticipa un rechazo.
@@ -152,7 +152,7 @@ agente.
   estaba en curso a la hora en que se midió, así que un resultado que llega tarde por un
   corte de red queda en el lote correcto.
 - El operador puede abrir cualquier batch del gráfico y ver los resultados de su turno,
-  como hacía en APP-AZA con «Ver resultados».
+  como hacía en APP-AZA con "Ver resultados".
 - **No hay pausa del registro.** Si se pudiera pausar, desaparecerían batches justo cuando
   algo anda mal. Cuando la línea se detiene la cámara no dispara y no llegan datos.
   Encender o apagar la captura sigue siendo cosa de APP-AZA: el sistema web no controla

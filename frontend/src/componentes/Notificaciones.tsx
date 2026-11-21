@@ -1,4 +1,4 @@
-/** Avisos breves en la esquina de la pantalla (por ejemplo, «Usuario creado»). */
+/** Avisos breves en la esquina de la pantalla (por ejemplo, "Usuario creado"). */
 import { CheckCircle2, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
