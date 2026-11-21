@@ -17,10 +17,17 @@ function toleranciaTexto(v: { limite_min: number; limite_max: number } | null | 
   return formatearNumero(v.limite_min, decimales) + "° a " + formatearNumero(v.limite_max, decimales) + "°";
 }
 
+/** Acepta coma decimal y espacios alrededor, como se escribe a mano. */
+function aGrados(texto: string): string {
+  return texto.trim().replace(",", ".");
+}
+
 function validarLimites(minimo: string, maximo: string): string | null {
-  const a = Number(minimo.replace(",", "."));
-  const b = Number(maximo.replace(",", "."));
-  if (minimo === "" || maximo === "" || Number.isNaN(a) || Number.isNaN(b)) return "Ingrese ambos límites en grados";
+  const textoMin = aGrados(minimo);
+  const textoMax = aGrados(maximo);
+  const a = Number(textoMin);
+  const b = Number(textoMax);
+  if (textoMin === "" || textoMax === "" || Number.isNaN(a) || Number.isNaN(b)) return "Ingrese ambos límites en grados";
   if (a < 0 || a > 360 || b < 0 || b > 360) return MSG_RANGO;
   if (a >= b) return MSG_MIN_MAYOR;
   return null;
@@ -220,7 +227,7 @@ function DialogoNuevaVersion({ abierto, receta, alCerrar }: { abierto: boolean; 
     mutationFn: () =>
       api(`/recetas/${receta.id}/nueva-version/`, {
         metodo: "POST",
-        cuerpo: { limite_min: minimo.replace(",", "."), limite_max: maximo.replace(",", ".") },
+        cuerpo: { limite_min: aGrados(minimo), limite_max: aGrados(maximo) },
       }),
     onSuccess: () => {
       notificar("Nueva versión de la receta creada");
@@ -311,7 +318,7 @@ function DialogoNuevaReceta({ abierto, alCerrar, alCrear }: { abierto: boolean; 
     mutationFn: () =>
       api<Receta>("/recetas/", {
         metodo: "POST",
-        cuerpo: { ...datos, limite_min: datos.limite_min.replace(",", "."), limite_max: datos.limite_max.replace(",", ".") },
+        cuerpo: { ...datos, limite_min: aGrados(datos.limite_min), limite_max: aGrados(datos.limite_max) },
       }),
     onSuccess: (receta) => {
       notificar("Receta creada");
