@@ -68,7 +68,7 @@ export function FichaInspeccion({ detalle }: { detalle: DetalleInspeccion }) {
           </div>
           <div>
             <dt>Origen</dt>
-            <dd>{d.equipo ?? "Simulador"}</dd>
+            <dd>{d.equipo ?? "No registrado"}</dd>
           </div>
         </dl>
         <p className="texto-tenue" style={{ marginTop: 12, fontSize: "var(--t-12)" }}>
