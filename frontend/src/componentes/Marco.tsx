@@ -12,6 +12,9 @@ import { useSesion } from "../sesion/SesionContexto";
 import { Logotipo } from "./Logotipo";
 import "./Marco.css";
 
+// Texto opcional al pie del menú, por ejemplo para distinguir un servidor de pruebas del de planta.
+const AVISO_ENTORNO = import.meta.env.VITE_AVISO_ENTORNO?.trim();
+
 const GRUPOS = ["Operación", "Análisis", "Configuración"] as const;
 
 export function Marco() {
@@ -81,7 +84,7 @@ export function Marco() {
               );
             })}
           </nav>
-          <p className="lateral__pie">Entorno de demostración. Datos simulados.</p>
+          {AVISO_ENTORNO && <p className="lateral__pie">{AVISO_ENTORNO}</p>}
         </aside>
       )}
       {conLateral && <div className="marco__velo" onClick={() => setMenuAbierto(false)} aria-hidden="true" />}
