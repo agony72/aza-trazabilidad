@@ -154,14 +154,14 @@ npm test
 
 | Qué se probó | Resultado |
 |--------------|-----------|
-| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 204 aprobadas sobre PostgreSQL, 84 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos |
-| Pruebas del agente de planta (`pytest ../agente_planta`) | 8 aprobadas: cortes de red, reintentos, orden, duplicados, reinicio y cola llena |
-| Pruebas del frontend | 96 aprobadas, 37,5 % del código cubierto. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos y pruebas de las pantallas de planta, histórico y usuarios con la API simulada |
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 261 aprobadas sobre PostgreSQL, 88 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos |
+| Pruebas del agente de planta (`pytest ../agente_planta`) | 10 aprobadas: cortes de red, reintentos, orden (también en el cambio de horario), duplicados, reinicio, cola llena y lectura del `.env` |
+| Pruebas del frontend | 120 aprobadas, 49 % del código cubierto. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos, el cliente de la API y pruebas de las pantallas de planta, histórico, expediente, usuarios, recetas y equipos con la API simulada |
 | Volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | p95 de 195 ms sobre PostgreSQL (la meta es 2 s) |
 | Carga con Locust: 10 usuarios durante 2 minutos | 0 errores; ingesta sobre 2 resultados por segundo con p95 bajo 200 ms |
 | Estrés con Locust: 80 usuarios durante 3 minutos | 0 errores a unas 35 solicitudes por segundo, después de quitar las conexiones persistentes en desarrollo |
-| Revisión de estilo y seguridad del código (`ruff check`, `npm run lint`, `npm run typecheck`) | Sin observaciones |
-| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna (Pillow se actualizó a 13.0.0) |
+| Revisión de estilo y seguridad del código (`ruff check`, `ruff format --check`, `npm run lint`, `npm run typecheck`) | Sin observaciones |
+| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna en Python ni en las librerías que llegan al navegador. Pillow se actualizó a 13.0.0 y Vitest a 4.1.12; queda una moderada de minimatch en typescript-eslint, solo de desarrollo (ver `docs/SEGURIDAD.md`) |
 | Especificación OpenAPI (`manage.py spectacular --validate --fail-on-warn`) | Sin errores |
 
 La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el prototipo
@@ -176,6 +176,10 @@ todo junto: PostgreSQL, MinIO para las imágenes, el backend con Gunicorn, la ta
 diaria de retención y Caddy, que se encarga del certificado HTTPS. Los pasos serían copiar
 `.env.example` como `.env`, completar las claves y ejecutar
 `docker compose up -d --build`. Esta forma de instalar no carga datos de demostración.
+
+Si se instala un servidor de pruebas aparte del de planta, se puede definir
+`VITE_AVISO_ENTORNO` al compilar el frontend (por ejemplo `Servidor de pruebas`) y ese
+texto aparece al pie del menú. Sin la variable no se muestra nada.
 
 ## Cómo trabajamos
 
