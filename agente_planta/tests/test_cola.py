@@ -92,6 +92,31 @@ def test_al_volver_la_red_se_envia_todo_en_orden_cronologico(cola, cliente):
     assert envio.espera == 1.0
 
 
+def test_el_orden_respeta_el_cambio_de_horario(cola, cliente):
+    # 23:45 en horario de verano (-03:00) ocurre antes que 23:30 ya en horario de invierno (-04:00).
+    cola.encolar({"numero_gatillo": 2, "fecha_hora": "2026-04-04T23:30:00-04:00", "angulo_salida": "175.00"})
+    cola.encolar({"numero_gatillo": 1, "fecha_hora": "2026-04-04T23:45:00-03:00", "angulo_salida": "175.00"})
+    despachador(cola, cliente).ciclo()
+    assert [r["numero_gatillo"] for r in cliente.recibidos] == [1, 2]
+
+
+def test_el_archivo_env_acepta_valores_entre_comillas(tmp_path, monkeypatch):
+    for clave in ("AZA_PRUEBA_UNO", "AZA_PRUEBA_DOS", "AZA_PRUEBA_TRES"):
+        monkeypatch.delenv(clave, raising=False)
+    archivo = tmp_path / ".env"
+    lineas = [
+        "# comentario",
+        'AZA_PRUEBA_UNO="aza_abc_def"',
+        "AZA_PRUEBA_DOS='L-2026-001'",
+        "AZA_PRUEBA_TRES=sin=comillas",
+    ]
+    archivo.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    agente.cargar_env(archivo)
+    assert agente.os.environ["AZA_PRUEBA_UNO"] == "aza_abc_def"
+    assert agente.os.environ["AZA_PRUEBA_DOS"] == "L-2026-001"
+    assert agente.os.environ["AZA_PRUEBA_TRES"] == "sin=comillas"
+
+
 def test_el_mismo_gatillo_no_se_encola_dos_veces(cola):
     cola.encolar(resultado(7, 5))
     cola.encolar(resultado(7, 5))
