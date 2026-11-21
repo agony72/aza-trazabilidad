@@ -476,7 +476,8 @@ def simular(
     carpeta_imagenes = Path(tempfile.gettempdir()) / "aza_planta_simulada"
     carpeta_imagenes.mkdir(exist_ok=True)
     vigente = None
-    esperando = False
+    # Último aviso mostrado ("sin_red" o "sin_lote"), para no repetirlo en cada vuelta.
+    aviso = None
     gatillo = int(time.time()) % 1_000_000
     desvio = 0.0
     generados = 0
@@ -486,14 +487,22 @@ def simular(
             proximo = time.monotonic() + intervalo
             try:
                 actual = consultar_lote(config, despachador.cliente)
-            except ErrorTransitorio:
+            except ErrorTransitorio as error:
+                if vigente is None:
+                    # Sin red y sin un lote conocido no hay tolerancia con qué simular: se espera.
+                    if aviso != "sin_red":
+                        log.warning("Sin conexión con el servidor (%s). Se reintenta cada %.0f s.", error, intervalo)
+                    aviso = "sin_red"
+                    despachador.ciclo()
+                    time.sleep(0.5)
+                    continue
                 actual = vigente  # sin red la cámara sigue midiendo con la última tolerancia conocida
             except ErrorPermanente as error:
                 sys.exit(f"El servidor rechazó la consulta del lote: {error}")
             if actual is None:
-                if not esperando:
+                if aviso != "sin_lote":
                     log.info("No hay un lote en curso: la línea queda detenida hasta que se inicie uno.")
-                vigente, esperando = None, True
+                vigente, aviso = None, "sin_lote"
                 despachador.ciclo()
                 time.sleep(0.5)
                 continue
@@ -506,7 +515,7 @@ def simular(
                     float(actual.get("limite_min") or 0),
                     float(actual.get("limite_max") or 90),
                 )
-            vigente, esperando = actual, False
+            vigente, aviso = actual, None
             minimo = float(vigente.get("limite_min") or 0)
             maximo = float(vigente.get("limite_max") or 90)
             centro, semi = (minimo + maximo) / 2, (maximo - minimo) / 2
