@@ -124,8 +124,11 @@ def cambiar_estado_receta(*, receta: Receta, activa: bool, autor, request=None) 
     return receta
 
 
+@transaction.atomic
 def actualizar_descripcion(*, receta: Receta, descripcion: str, autor, request=None) -> Receta:
     anterior = receta.descripcion
+    if descripcion.strip() == anterior:
+        return receta
     receta.descripcion = descripcion.strip()
     receta.save(update_fields=["descripcion"])
     registrar(
