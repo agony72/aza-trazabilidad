@@ -84,3 +84,24 @@ def test_supervisor_consulta_pero_no_modifica(cliente_de, usuarios, receta):
         f"{URL}{receta.pk}/nueva-version/", {"limite_min": "1", "limite_max": "2"}, format="json"
     )
     assert respuesta.status_code == 403
+
+
+def test_la_respuesta_al_crear_no_depende_de_los_filtros_de_la_url(cliente_de, admin):
+    respuesta = cliente_de(admin).post(
+        f"{URL}?activa=false",
+        {"nombre": "SAE 1006 · 5,5 mm", "descripcion": "", "limite_min": "165", "limite_max": "185"},
+        format="json",
+    )
+    assert respuesta.status_code == 201
+    assert respuesta.data["nombre"] == "SAE 1006 · 5,5 mm"
+
+
+def test_editar_la_descripcion_queda_en_la_bitacora_solo_si_cambia(cliente_de, admin, receta):
+    cliente = cliente_de(admin)
+    respuesta = cliente.patch(f"{URL}{receta.pk}/", {"descripcion": "  Alambrón de bajo carbono  "}, format="json")
+    assert respuesta.status_code == 200
+    assert respuesta.data["descripcion"] == "Alambrón de bajo carbono"
+    cliente.patch(f"{URL}{receta.pk}/", {"descripcion": "Alambrón de bajo carbono"}, format="json")
+    cambios = RegistroAuditoria.objects.filter(accion=Accion.MODIFICACION, entidad="receta", id_entidad=str(receta.pk))
+    assert cambios.count() == 1
+    assert cambios.get().valor_nuevo == {"descripcion": "Alambrón de bajo carbono"}
