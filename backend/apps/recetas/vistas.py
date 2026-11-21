@@ -31,12 +31,16 @@ class RecetaViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
     }
     serializer_class = RecetaSerializer
 
-    def get_queryset(self):
-        consulta = (
+    @staticmethod
+    def con_versiones():
+        return (
             Receta.objects.annotate(total_versiones=Count("versiones"))
             .prefetch_related(Prefetch("versiones", queryset=VersionReceta.objects.select_related("autor")))
             .order_by("nombre")
         )
+
+    def get_queryset(self):
+        consulta = self.con_versiones()
         if (activa := self.request.query_params.get("activa")) in {"true", "false"}:
             consulta = consulta.filter(activa=activa == "true")
         return consulta
@@ -54,7 +58,7 @@ class RecetaViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         entrada = RecetaCrearSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         receta = servicios.crear_receta(**entrada.validated_data, autor=request.user, request=request)
-        return Response(RecetaSerializer(self.get_queryset().get(pk=receta.pk)).data, status=status.HTTP_201_CREATED)
+        return Response(RecetaSerializer(self.con_versiones().get(pk=receta.pk)).data, status=status.HTTP_201_CREATED)
 
     def partial_update(self, request, *args, **kwargs):
         receta = self.get_object()
@@ -63,7 +67,7 @@ class RecetaViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         servicios.actualizar_descripcion(
             receta=receta, descripcion=entrada.validated_data["descripcion"], autor=request.user, request=request
         )
-        return Response(RecetaSerializer(self.get_queryset().get(pk=receta.pk)).data)
+        return Response(RecetaSerializer(self.con_versiones().get(pk=receta.pk)).data)
 
     @action(detail=True, methods=["get"])
     def impacto(self, request, pk=None, version=None):
@@ -91,11 +95,11 @@ class RecetaViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.G
         receta = servicios.cambiar_estado_receta(
             receta=self.get_object(), activa=False, autor=request.user, request=request
         )
-        return Response(RecetaSerializer(self.get_queryset().get(pk=receta.pk)).data)
+        return Response(RecetaSerializer(self.con_versiones().get(pk=receta.pk)).data)
 
     @action(detail=True, methods=["post"])
     def reactivar(self, request, pk=None, version=None):
         receta = servicios.cambiar_estado_receta(
             receta=self.get_object(), activa=True, autor=request.user, request=request
         )
-        return Response(RecetaSerializer(self.get_queryset().get(pk=receta.pk)).data)
+        return Response(RecetaSerializer(self.con_versiones().get(pk=receta.pk)).data)
