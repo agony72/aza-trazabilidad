@@ -135,3 +135,30 @@ def test_resultados_del_turno_solo_cuentan_el_turno_actual(operador, cliente_pla
     assert datos["total"] == 1
     assert datos["rechazados"] == 1
     assert [fila["estado"] for fila in datos["resultados"]] == ["RECHAZADO"]
+
+
+def test_la_respuesta_al_registrar_un_lote_no_depende_de_los_filtros_de_la_url(admin, cliente_de, receta):
+    respuesta = cliente_de(admin).post(
+        "/api/v1/lotes/?codigo=OTRO&en_curso=false", {"codigo": "L-ADM-2", "receta": receta.pk}, format="json"
+    )
+    assert respuesta.status_code == 201
+    assert respuesta.data["codigo"] == "L-ADM-2"
+
+
+def test_filtros_del_listado_de_lotes(admin, cliente_de, lote, receta):
+    cliente = cliente_de(admin)
+    cerrado = Lote.objects.create(
+        codigo="L-VIEJO-9",
+        receta=receta,
+        fecha_inicio=timezone.now() - timedelta(days=40),
+        fecha_termino=timezone.now() - timedelta(days=39),
+    )
+
+    def codigos(consulta):
+        return {fila["codigo"] for fila in cliente.get(f"/api/v1/lotes/?{consulta}").data["resultados"]}
+
+    assert codigos("codigo=viejo") == {cerrado.codigo}
+    assert codigos("en_curso=true") == {lote.codigo}
+    assert codigos("en_curso=false") == {cerrado.codigo}
+    assert codigos(f"receta={receta.pk}") == {lote.codigo, cerrado.codigo}
+    assert codigos("receta=abc") == {lote.codigo, cerrado.codigo}

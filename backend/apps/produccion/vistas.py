@@ -24,12 +24,16 @@ class LoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
     capacidades = {"GET": Capacidad.CONSULTAR_LOTES, "POST": Capacidad.ADMINISTRAR_LOTES}
     serializer_class = LoteSerializer
 
-    def get_queryset(self):
-        consulta = (
+    @staticmethod
+    def con_totales():
+        return (
             Lote.objects.select_related("receta", "creado_por")
             .annotate(total_batches=Count("batches"))
             .order_by("-fecha_inicio")
         )
+
+    def get_queryset(self):
+        consulta = self.con_totales()
         params = self.request.query_params
         if codigo := params.get("codigo", "").strip()[:40]:
             consulta = consulta.filter(codigo__icontains=codigo)
@@ -50,12 +54,12 @@ class LoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
             # Un lote que parte ahora reemplaza al que estaba en curso.
             datos.pop("fecha_inicio", None)
             lote = servicios.iniciar_lote(**datos, autor=request.user, request=request)
-        return Response(LoteSerializer(self.get_queryset().get(pk=lote.pk)).data, status=status.HTTP_201_CREATED)
+        return Response(LoteSerializer(self.con_totales().get(pk=lote.pk)).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
     def cerrar(self, request, pk=None, version=None):
         lote = servicios.cerrar_lote(lote=self.get_object(), autor=request.user, request=request)
-        return Response(LoteSerializer(self.get_queryset().get(pk=lote.pk)).data)
+        return Response(LoteSerializer(self.con_totales().get(pk=lote.pk)).data)
 
 
 def datos_lote(lote) -> dict:
