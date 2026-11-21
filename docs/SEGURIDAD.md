@@ -44,8 +44,8 @@ indicamos dónde está en el código y qué prueba automática lo comprueba.
 | E2 | Validar todo lo que entra en el servidor | Los serializadores revisan tipo, largo, rango y valores permitidos. La ruta de la planta rechaza campos que no conoce | pytest |
 | E3 | Claves fuera del código (12-Factor App) | `config/settings/entorno.py` y archivos `.env.example` sin valores reales | `.gitignore` |
 | E4 | Errores sin detalles internos | Un solo manejador de errores; los detalles quedan en el registro con el identificador de la solicitud | `apps/core/excepciones.py` y `registro.py` |
-| E5 | Revisión automática del código en cada cambio | Ruff con las reglas de seguridad de Bandit en Python y ESLint en el frontend, que prohíbe `eval` e insertar HTML directo | `ruff check` y `npm run lint` en la integración continua; SonarQube a mano antes de cada entrega |
-| E6 | Librerías con versión fija y revisadas | Versiones exactas en `requirements.txt` y `package-lock.json` | `pip-audit` en cada pull request y `npm audit` a mano. En noviembre `pip-audit` encontró tres vulnerabilidades en Pillow y se actualizó a 13.0.0 |
+| E5 | Revisión automática del código en cada cambio | Ruff con las reglas de seguridad de Bandit en Python y ESLint en el frontend, que prohíbe `eval` e insertar HTML directo | `ruff check`, `ruff format --check` y `npm run lint` en la integración continua; SonarQube a mano antes de cada entrega |
+| E6 | Librerías con versión fija y revisadas | Versiones exactas en `requirements.txt` y `package-lock.json` | `pip-audit` y `npm audit --omit=dev` en cada pull request; `npm audit` completo a mano. En noviembre `pip-audit` encontró tres vulnerabilidades en Pillow (se actualizó a 13.0.0) y `npm audit` una en Vitest (se actualizó a 4.1.12). Queda una moderada de minimatch dentro de typescript-eslint, que solo corre al revisar el código y no llega al servidor; se actualizará cuando la versión que la corrige tenga al menos dos semanas |
 
 ## 4. Datos personales (Ley N.º 21.719)
 

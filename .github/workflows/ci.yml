@@ -53,6 +53,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Revisión de estilo y seguridad (ruff)
         run: ruff check . ../agente_planta
+      - name: Formato del código (ruff format)
+        run: ruff format --check . ../agente_planta
       - name: Migraciones al día
         run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
       - name: Especificación OpenAPI sin errores
@@ -85,6 +87,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Instalar dependencias
         run: npm ci
+      # Solo las librerías que llegan al navegador; las de desarrollo se revisan a mano.
+      - name: Librerías de producción sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high
       - name: Revisión de código (ESLint)
         run: npm run lint
       - name: Tipos (TypeScript)
