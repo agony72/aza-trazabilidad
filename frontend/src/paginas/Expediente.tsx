@@ -112,8 +112,13 @@ function Contenido({ codigo }: { codigo: string }) {
   }
 
   async function imprimir() {
-    // La generación del documento queda en la bitácora antes de abrir la impresión.
-    await api(`/expedientes/${encodeURIComponent(codigo)}/impresion/`, { metodo: "POST" });
+    // La generación del documento queda en la bitácora antes de abrir la impresión; si no se registra, no se imprime.
+    try {
+      await api(`/expedientes/${encodeURIComponent(codigo)}/impresion/`, { metodo: "POST" });
+    } catch (error) {
+      notificar(error instanceof ErrorApi ? error.message : "No se pudo preparar la impresión", "error");
+      return;
+    }
     window.print();
   }
 
