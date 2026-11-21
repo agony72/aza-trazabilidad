@@ -69,6 +69,11 @@ interface Opciones {
   automatica?: boolean;
 }
 
+interface OpcionesEnvio extends Opciones {
+  /** Ya se renovó el token CSRF para esta solicitud: si vuelve a fallar, no se insiste. */
+  reintento?: boolean;
+}
+
 async function convertirError(respuesta: Response): Promise<ErrorApi> {
   let datos: { detalle?: string; codigo?: string; errores?: Record<string, string[]> } = {};
   try {
@@ -84,10 +89,8 @@ async function convertirError(respuesta: Response): Promise<ErrorApi> {
   return new ErrorApi(respuesta.status, datos.codigo ?? "error", mensaje, datos.errores ?? {});
 }
 
-async function enviar(
-  ruta: string,
-  { metodo = "GET", cuerpo, parametros, senal, automatica }: Opciones = {},
-): Promise<Response> {
+async function enviar(ruta: string, opciones: OpcionesEnvio = {}): Promise<Response> {
+  const { metodo = "GET", cuerpo, parametros, senal, automatica, reintento } = opciones;
   const cabeceras: Record<string, string> = { Accept: "application/json" };
   if (automatica) cabeceras["X-Consulta-Automatica"] = "1";
   if (!METODOS_SEGUROS.has(metodo)) cabeceras["X-CSRFToken"] = await obtenerCsrf();
@@ -112,9 +115,9 @@ async function enviar(
     alExpirarSesion?.();
   }
   if (respuesta.status === 403 && (await esRechazoCsrf(respuesta.clone()))) {
-    // El token rotó (por ejemplo, tras iniciar sesión en otra pestaña): se renueva una vez.
+    // El token rotó (por ejemplo, tras iniciar sesión en otra pestaña): se renueva una sola vez.
     tokenCsrf = null;
-    if (!METODOS_SEGUROS.has(metodo)) return enviar(ruta, { metodo, cuerpo, parametros, senal });
+    if (!METODOS_SEGUROS.has(metodo) && !reintento) return enviar(ruta, { ...opciones, reintento: true });
   }
   if (!respuesta.ok) throw await convertirError(respuesta);
   return respuesta;
