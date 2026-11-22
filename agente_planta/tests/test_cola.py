@@ -166,3 +166,40 @@ def test_lo_apartado_conserva_el_dato_original(cola, cliente):
     datos, motivo = cola.db.execute("SELECT datos, motivo FROM rechazados").fetchone()
     assert json.loads(datos) == original
     assert "lote_cerrado" in motivo
+
+
+class FinDeLaPrueba(Exception):
+    """Corta el ciclo de simulación, que en la planta no termina nunca."""
+
+
+def simular_unas_vueltas(cola, cliente, monkeypatch, vueltas=4):
+    config = object.__new__(agente.Config)
+    config.lote, config.operador = "", ""
+    contador = {"vueltas": 0}
+
+    def dormir(segundos):
+        contador["vueltas"] += 1
+        if contador["vueltas"] >= vueltas:
+            raise FinDeLaPrueba
+
+    monkeypatch.setattr(agente.time, "sleep", dormir)
+    with pytest.raises(FinDeLaPrueba):
+        agente.simular(config, cola, despachador(cola, cliente), intervalo=0, cantidad=None)
+
+
+def test_sin_conexion_al_partir_no_dice_que_falta_el_lote(cola, cliente, monkeypatch, caplog):
+    cliente.sin_red = True
+    with caplog.at_level("INFO", logger="agente"):
+        simular_unas_vueltas(cola, cliente, monkeypatch)
+    mensajes = [r.getMessage() for r in caplog.records]
+    assert sum("Sin conexión con el servidor" in m for m in mensajes) == 1
+    assert not any("No hay un lote en curso" in m for m in mensajes)
+    assert cola.tamano() == 0
+
+
+def test_sin_lote_en_curso_lo_avisa_una_sola_vez(cola, cliente, monkeypatch, caplog):
+    cliente.rechazar_con = "sin_lote_en_curso"
+    with caplog.at_level("INFO", logger="agente"):
+        simular_unas_vueltas(cola, cliente, monkeypatch)
+    mensajes = [r.getMessage() for r in caplog.records]
+    assert sum("No hay un lote en curso" in m for m in mensajes) == 1
