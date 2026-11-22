@@ -155,7 +155,7 @@ npm test
 | Qué se probó | Resultado |
 |--------------|-----------|
 | Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 261 aprobadas sobre PostgreSQL, 88 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos |
-| Pruebas del agente de planta (`pytest ../agente_planta`) | 10 aprobadas: cortes de red, reintentos, orden (también en el cambio de horario), duplicados, reinicio, cola llena y lectura del `.env` |
+| Pruebas del agente de planta (`pytest ../agente_planta`) | 12 aprobadas: cortes de red, reintentos, orden (también en el cambio de horario), duplicados, reinicio, cola llena, lectura del `.env` y avisos sin conexión o sin lote |
 | Pruebas del frontend | 120 aprobadas, 49 % del código cubierto. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos, el cliente de la API y pruebas de las pantallas de planta, histórico, expediente, usuarios, recetas y equipos con la API simulada |
 | Volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | p95 de 195 ms sobre PostgreSQL (la meta es 2 s) |
 | Carga con Locust: 10 usuarios durante 2 minutos | 0 errores; ingesta sobre 2 resultados por segundo con p95 bajo 200 ms |
