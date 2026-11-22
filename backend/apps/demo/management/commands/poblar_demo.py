@@ -122,7 +122,7 @@ class Command(BaseCommand):
                     Accion.ALTA,
                     "usuario",
                     usuario.pk,
-                    actor_descripcion="carga de demostración",
+                    actor_descripcion="carga inicial",
                     despues={"username": username, "rol": rol},
                 )
             usuarios[username] = usuario
@@ -167,7 +167,7 @@ class Command(BaseCommand):
                 usuario=admin,
                 antes={"limite_min": "0.00", "limite_max": "90.00"},
                 despues={"limite_min": "5.00", "limite_max": "85.00"},
-                detalle="Ajuste de tolerancia (demostración)",
+                detalle="Ajuste de tolerancia",
             )
         return recetas
 
