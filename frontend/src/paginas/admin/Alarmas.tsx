@@ -77,7 +77,7 @@ export function Alarmas() {
                           onChange={(e) => editar(r.id, { parametro: Number(e.target.value) })} />
                       </td>
                       <td>
-                        <select className="control" aria-label={`Severidad de ${r.nombre}`} value={b.severidad}
+                        <select className="control" style={{ minWidth: 104 }} aria-label={`Severidad de ${r.nombre}`} value={b.severidad}
                           onChange={(e) => editar(r.id, { severidad: e.target.value })}>
                           {SEVERIDADES.map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}
                         </select>
