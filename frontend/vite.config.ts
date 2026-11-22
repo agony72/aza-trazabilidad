@@ -1,10 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// En desarrollo, Vite reenvía /api y /static al backend Django (/static lo usa la
-// documentación de la API). Para el navegador todo
-// queda en el mismo origen, así que las cookies de sesión y CSRF funcionan sin
-// abrir CORS. En producción, Caddy cumple el mismo rol.
+// En desarrollo, Vite reenvía /api, /static y /gestion-tecnica al backend Django.
+// Para el navegador todo queda en el mismo origen, así que las cookies de sesión y CSRF
+// funcionan sin abrir CORS. En producción, Caddy cumple el mismo rol.
 const BACKEND = process.env.AZA_BACKEND_URL ?? "http://127.0.0.1:8000";
 
 export default defineConfig({
@@ -15,6 +14,7 @@ export default defineConfig({
     proxy: {
       "/api": { target: BACKEND, changeOrigin: false },
       "/static": { target: BACKEND, changeOrigin: false },
+      "/gestion-tecnica": { target: BACKEND, changeOrigin: false },
     },
   },
   build: {

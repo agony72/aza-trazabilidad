@@ -250,8 +250,8 @@ Write-Host "Backend listo:  http://127.0.0.1:8000/api/docs/"
 
 if (-not $SinPlanta) {
     if (Test-Path (Join-Path $agente ".env")) {
-        AbrirVentana "planta simulada" $agente "..\backend\.venv\Scripts\python.exe agente.py simular --intervalo 12"
-        Write-Host "Planta simulada: envía un resultado cada 12 segundos."
+        AbrirVentana "planta simulada" $agente "..\backend\.venv\Scripts\python.exe agente.py simular --intervalo 4"
+        Write-Host "Planta simulada: envía un resultado cada 4 segundos."
     } else {
         Write-Host "La planta simulada no tiene credencial: ejecute .\iniciar.ps1 -Reiniciar una vez." -ForegroundColor Yellow
     }
