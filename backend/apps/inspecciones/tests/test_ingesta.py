@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 
 from apps.auditoria.models import Accion, RegistroAuditoria
 from apps.captura import credenciales
+from apps.core.roles import CodigoRol
 from apps.inspecciones.models import Inspeccion
 
 URL = "/api/v1/ingesta/inspecciones/"
@@ -110,8 +111,6 @@ def test_credencial_revocada_deja_de_funcionar(cliente_planta, equipo_y_clave, p
 
 
 def test_una_sesion_de_usuario_no_sirve_para_la_ingesta(usuarios, payload):
-    from apps.core.roles import CodigoRol
-
     cliente = APIClient()
     cliente.force_login(usuarios[CodigoRol.ADMINISTRADOR])  # sesión real, no autenticación forzada
     respuesta = cliente.post(URL, payload(), format="json")
@@ -185,3 +184,35 @@ def test_un_lote_cerrado_no_recibe_inspecciones_posteriores_a_su_cierre(lote, in
     # Lo medido antes del cierre sí entra: es un envío atrasado por la cola local.
     anterior = (timezone.localtime() - timedelta(hours=2)).replace(microsecond=0).isoformat()
     assert ingresar(fecha_hora=anterior).status_code == 201
+
+
+def test_sin_operador_informado_queda_quien_inicio_el_lote(ingresar, lote, usuarios):
+    operador = usuarios[CodigoRol.OPERADOR]
+    lote.creado_por = operador
+    lote.save(update_fields=["creado_por"])
+
+    respuesta = ingresar()
+
+    assert Inspeccion.objects.get(pk=respuesta.data["id"]).operador == operador
+
+
+def test_el_operador_informado_por_el_agente_tiene_prioridad(ingresar, lote, usuarios):
+    lote.creado_por = usuarios[CodigoRol.SUPERVISOR]
+    lote.save(update_fields=["creado_por"])
+    operador = usuarios[CodigoRol.OPERADOR]
+
+    respuesta = ingresar(operador=operador.username)
+
+    assert Inspeccion.objects.get(pk=respuesta.data["id"]).operador == operador
+
+
+def test_si_quien_inicio_el_lote_ya_no_esta_activo_queda_sin_operador(ingresar, lote, usuarios):
+    operador = usuarios[CodigoRol.OPERADOR]
+    operador.is_active = False
+    operador.save(update_fields=["is_active"])
+    lote.creado_por = operador
+    lote.save(update_fields=["creado_por"])
+
+    respuesta = ingresar()
+
+    assert Inspeccion.objects.get(pk=respuesta.data["id"]).operador is None

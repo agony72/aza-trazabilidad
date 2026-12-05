@@ -128,6 +128,8 @@ tener que modificarlo:
    copia en `agente_planta/.env`, junto con la dirección `https://` del servidor.
    El lote no se configura ahí: el operador lo inicia desde la pantalla de planta y el
    servidor asocia cada resultado al lote que estaba en curso a la hora en que se midió.
+   El operador de cada inspección es quien inició ese lote; `AZA_OPERADOR` se deja vacío,
+   salvo que la línea tenga siempre la misma persona a cargo.
 2. En el PC de la planta se ejecuta
    `python agente.py vigilar --carpeta <carpeta de resultados de APP-AZA>`.
    La primera vez solo toma lo que se capture desde ese momento; con `--desde AAAA-MM-DD`
