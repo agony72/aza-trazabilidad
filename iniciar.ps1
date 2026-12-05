@@ -1,5 +1,5 @@
 ﻿<#
-  Inicia el prototipo completo en este PC: base de datos, backend, frontend y la
+  Inicia el sistema completo en este PC: base de datos, backend, frontend y la
   planta simulada. La primera vez además instala lo que falte.
 
   Uso (o doble clic en iniciar.bat):
@@ -8,7 +8,7 @@
     .\iniciar.ps1 -SinPlanta      no inicia la planta simulada
     .\iniciar.ps1 -SinNavegador   no abre el navegador al final
 
-  Para detener el prototipo basta con cerrar las ventanas que abre este script.
+  Para detener el sistema basta con cerrar las ventanas que abre este script.
 #>
 param(
     [switch]$Reiniciar,
@@ -227,7 +227,7 @@ if (-not (Test-Path $marcaNode) -or (Get-Item $bloqueo).LastWriteTime -gt (Get-I
     Write-Host "Librerías al día."
 }
 
-Paso "Iniciando el prototipo"
+Paso "Iniciando el sistema"
 function AbrirVentana([string]$titulo, [string]$carpeta, [string]$comando) {
     Start-Process powershell -WorkingDirectory $carpeta -ArgumentList @(
         "-NoExit", "-Command", "`$host.UI.RawUI.WindowTitle = 'AZA - $titulo'; $comando"
@@ -267,4 +267,4 @@ Write-Host "  Administrador  admin.aza       AzaDemo-Admin#2026"
 Write-Host "  Supervisor     supervisor.aza  AzaDemo-Superv#2026"
 Write-Host "  Operador       operador.aza    AzaDemo-Operador#2026"
 Write-Host ""
-Write-Host "Para detener el prototipo, cierre las ventanas 'AZA - ...'."
+Write-Host "Para detener el sistema, cierre las ventanas 'AZA - ...'."
