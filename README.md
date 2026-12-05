@@ -90,7 +90,7 @@ si se quieren correr a mano, están en `base_de_datos/postgresql/`.
 | `backend/` | La API en Django: recibe los datos de la planta, aplica las reglas y guarda en la base de datos. |
 | `agente_planta/` | Programa pequeño que va en el PC de la planta, al lado de la cámara. Toma cada resultado y lo envía al servidor. Si se corta internet, los guarda y los manda después. |
 | `base_de_datos/postgresql/` | Scripts SQL separados: tablas, llaves, índices, triggers, datos de prueba y consultas. |
-| `docs/` | Decisiones del proyecto, seguridad, guía de estilos y análisis del sistema de la cámara. |
+| `docs/` | Decisiones del proyecto, seguridad, guía de estilos, mantención y análisis del sistema de la cámara. |
 
 El backend está dividido en módulos, uno por tema:
 
@@ -154,7 +154,7 @@ npm test
 
 | Qué se probó | Resultado |
 |--------------|-----------|
-| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 261 aprobadas sobre PostgreSQL, 88 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos |
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 268 aprobadas sobre PostgreSQL, 88 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos y las del respaldo de la base |
 | Pruebas del agente de planta (`pytest ../agente_planta`) | 12 aprobadas: cortes de red, reintentos, orden (también en el cambio de horario), duplicados, reinicio, cola llena, lectura del `.env` y avisos sin conexión o sin lote |
 | Pruebas del frontend | 120 aprobadas, 49 % del código cubierto. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos, el cliente de la API y pruebas de las pantallas de planta, histórico, expediente, usuarios, recetas y equipos con la API simulada |
 | Volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | p95 de 145 ms sobre PostgreSQL (la meta es 2 s) |
@@ -166,6 +166,12 @@ npm test
 
 La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el prototipo
 corriendo. Incluye la ruta que usa la planta para enviar los resultados.
+
+## Mantención
+
+El respaldo diario de la base se hace con `manage.py respaldar_base --carpeta <carpeta>`, que guarda
+7 copias diarias, 4 semanales y 12 mensuales. Cómo programarlo, cómo probar la restauración, las
+fechas de fin de soporte de cada pieza y cómo reportar una incidencia está en `docs/MANTENCION.md`.
 
 ## Instalación en un servidor con Docker
 
