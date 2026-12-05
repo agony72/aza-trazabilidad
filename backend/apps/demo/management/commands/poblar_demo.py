@@ -82,6 +82,8 @@ class Command(BaseCommand):
         admin = usuarios["admin.aza"]
         recetas = self.crear_recetas(admin, ahora)
         equipo, clave = self.crear_equipo(admin)
+        # Los lotes de la demo los inició el operador desde la pantalla de planta.
+        self.operador = usuarios["operador.aza"]
         self.historia_antigua(recetas[1], ahora)
         self.historia(recetas, ahora, equipo)
         self.evidencias()
@@ -215,6 +217,7 @@ class Command(BaseCommand):
             fecha_inicio=inicio,
             fecha_termino=inicio + timedelta(hours=8),
             observacion="Lote de referencia antiguo",
+            creado_por=self.operador,
         )
         self.registrar_lote(lote, inicio, 12, 30, semilla=7)
         for inspeccion in Inspeccion.objects.filter(batch__lote=lote)[:6]:
@@ -238,6 +241,7 @@ class Command(BaseCommand):
                 receta=receta,
                 fecha_inicio=fecha_inicio,
                 fecha_termino=None if ultimo else fecha_inicio + timedelta(days=duracion),
+                creado_por=self.operador,
             )
             self.registrar_lote(
                 lote,
@@ -300,7 +304,8 @@ class Command(BaseCommand):
                 f"AZA_CLAVE_SERVICIO={clave}\n"
                 "# Sin lote fijo: la planta sigue al lote que se inicia en la pantalla de planta.\n"
                 "AZA_LOTE=\n"
-                "AZA_OPERADOR=operador.aza\n",
+                "# Sin operador fijo: cada inspección queda a nombre de quien inició el lote en curso.\n"
+                "AZA_OPERADOR=\n",
                 encoding="utf-8",
             )
             self.stdout.write(f"  Credencial del equipo de captura escrita en {ruta}")
