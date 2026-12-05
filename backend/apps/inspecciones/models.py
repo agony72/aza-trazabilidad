@@ -28,10 +28,15 @@ class InspeccionQuerySet(models.QuerySet):
     def delete(self):
         raise RegistroInmutableError("Las inspecciones no se eliminan.")
 
-    def aplicar_retencion(self, **kwargs):
+    def actualizar_columnas_permitidas(self, **kwargs):
+        """
+        Única forma de cambiar una inspección ya guardada, y solo en tres columnas: la ruta de
+        su imagen (una vez), la fecha en que la retención borró esa imagen y el operador, que la
+        retención desvincula al año. La medición y el veredicto no se tocan nunca.
+        """
         permitidos = {"uri_evidencia", "evidencia_eliminada_en", "operador"}
         if not set(kwargs) <= permitidos:
-            raise RegistroInmutableError("Solo las columnas de retención pueden cambiar.")
+            raise RegistroInmutableError("Solo pueden cambiar la imagen, su fecha de borrado y el operador.")
         return super().update(**kwargs)
 
     def computables(self):

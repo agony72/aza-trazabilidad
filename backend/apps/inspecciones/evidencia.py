@@ -60,9 +60,8 @@ def guardar_evidencia(inspeccion: Inspeccion, archivo) -> str:
     # El nombre lo decide el servidor: nunca se usa el nombre que envía el cliente.
     ruta = f"{inspeccion.fecha_hora:%Y/%m/%d}/insp-{inspeccion.pk}-{uuid.uuid4().hex}.png"
     guardada = almacen().save(ruta, ContentFile(png))
-    actualizadas = Inspeccion.objects.filter(pk=inspeccion.pk, uri_evidencia__isnull=True).aplicar_retencion(
-        uri_evidencia=guardada
-    )
+    sin_imagen = Inspeccion.objects.filter(pk=inspeccion.pk, uri_evidencia__isnull=True)
+    actualizadas = sin_imagen.actualizar_columnas_permitidas(uri_evidencia=guardada)
     if actualizadas == 0:
         almacen().delete(guardada)
         raise ErrorNegocio(MSG_YA_TIENE_EVIDENCIA, "evidencia_existente", 409)
@@ -83,6 +82,6 @@ def url_firmada(inspeccion: Inspeccion) -> str | None:
 def eliminar_por_retencion(inspeccion: Inspeccion) -> None:
     if inspeccion.uri_evidencia and almacen().exists(inspeccion.uri_evidencia):
         almacen().delete(inspeccion.uri_evidencia)
-    Inspeccion.objects.filter(pk=inspeccion.pk, evidencia_eliminada_en__isnull=True).aplicar_retencion(
+    Inspeccion.objects.filter(pk=inspeccion.pk, evidencia_eliminada_en__isnull=True).actualizar_columnas_permitidas(
         evidencia_eliminada_en=timezone.now()
     )
