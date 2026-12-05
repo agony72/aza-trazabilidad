@@ -2,15 +2,15 @@
 # Se instalan con:  pip install -r requirements.txt
 
 # Aplicación
-Django==5.2.18
+Django==5.2.19
 djangorestframework==3.18.3
 django-axes==8.3.1
 django-csp==4.0
 drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
 django-storages[s3]==1.14.6
-boto3==1.43.112
-psycopg[binary]==3.3.6
+boto3==1.44.9
+psycopg[binary]==3.3.9
 argon2-cffi==25.1.0
 Pillow==13.0.0
 python-dotenv==1.2.4
@@ -19,9 +19,9 @@ python-dotenv==1.2.4
 gunicorn==26.2.0
 
 # Pruebas y revisión de código
-pytest==9.1.1
+pytest==9.2.0
 pytest-django==4.14.0
 pytest-cov==7.1.0
-ruff==0.17.0
+ruff==0.17.6
 pip-audit==2.10.1
-locust==2.46.7
+locust==2.47.0
