@@ -44,7 +44,7 @@ def aplicar(ahora=None, *, simular: bool = False) -> ResumenRetencion:
         evidencia.eliminar_por_retencion(inspeccion)
         eliminadas += 1
     # Solo se quita el nombre del operador; el resultado de la inspección se mantiene.
-    desvinculados = con_operador.aplicar_retencion(operador=None)
+    desvinculados = con_operador.actualizar_columnas_permitidas(operador=None)
 
     if eliminadas or desvinculados:
         registrar(
