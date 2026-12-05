@@ -10,7 +10,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Max
 from django.utils import timezone
 
@@ -120,7 +120,18 @@ class Command(BaseCommand):
                 creadas += self.guardar_bloque(bloque_batches, bloque_datos)
                 bloque_batches, bloque_datos = [], []
                 self.stdout.write(f"  {creadas} / {cantidad}")
+        self.actualizar_estadisticas()
         self.stdout.write(self.style.SUCCESS(f"Modo masivo: {creadas} inspecciones creadas."))
+
+    @staticmethod
+    def actualizar_estadisticas():
+        # Después de una carga grande, PostgreSQL puede seguir creyendo que las tablas están vacías
+        # y elegir un plan que recorre todo contra todo. ANALYZE le actualiza las estadísticas.
+        if connection.vendor != "postgresql":
+            return
+        tablas = ", ".join(connection.ops.quote_name(m._meta.db_table) for m in (Lote, Batch, Inspeccion))
+        with connection.cursor() as cursor:
+            cursor.execute(f"ANALYZE {tablas}")  # noqa: S608
 
     @staticmethod
     @transaction.atomic
