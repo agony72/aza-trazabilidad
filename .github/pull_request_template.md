@@ -6,7 +6,7 @@
 
 - [ ] Pasan las pruebas del backend (`pytest`) y del frontend (`npm test`).
 - [ ] Pasa la revisión de código (`ruff check apps config` y `npm run lint`).
-- [ ] Lo probé con el prototipo corriendo (`iniciar.bat`).
+- [ ] Lo probé con el sistema corriendo (`iniciar.bat`).
 
 ## Historia de usuario
 

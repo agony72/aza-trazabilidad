@@ -8,8 +8,7 @@ puede saber cómo salió cada batch y con qué criterio se evaluó.
 
 Equipo: Mauricio Contreras, Daniel del Real y Matías Sáenz.
 
-> Todos los datos que trae el prototipo son simulados. No son mediciones reales de
-> Aceros AZA.
+> Los datos de demostración son simulados: no son mediciones reales de Aceros AZA.
 
 ## Qué puede hacer cada perfil
 
@@ -26,7 +25,7 @@ Hace falta tener instalado:
 - Python 3.12 o superior (<https://www.python.org>, marcando "Add python.exe to PATH").
 - Node.js 20.19 o superior (<https://nodejs.org>, versión LTS).
 
-PostgreSQL es opcional. Sin él, el prototipo usa SQLite y funciona igual para probarlo.
+PostgreSQL es opcional. Sin él, el sistema usa SQLite y funciona igual para probarlo.
 
 Después:
 
@@ -36,7 +35,7 @@ Después:
 La primera vez instala todo lo necesario y carga datos de demostración, así que se
 demora unos minutos. Las siguientes veces parte en segundos. Se abren tres ventanas
 (backend, frontend y planta simulada) y el navegador en <http://localhost:5173>.
-Para detener el prototipo basta con cerrar esas ventanas.
+Para detener el sistema basta con cerrar esas ventanas.
 
 Cuentas de prueba (solo existen en la demo):
 
@@ -156,7 +155,7 @@ npm test
 
 | Qué se probó | Resultado |
 |--------------|-----------|
-| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 268 aprobadas sobre PostgreSQL, 88 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos y las del respaldo de la base |
+| Pruebas del backend (reglas, API, seguridad, permisos y triggers de la base) | 278 aprobadas sobre PostgreSQL, 88 % del código cubierto y 100 % de la regla del veredicto. Incluyen una prueba de arquitectura que falla si aparece una dependencia circular entre módulos, y las del respaldo de la base y de las tareas diarias |
 | Pruebas del agente de planta (`pytest ../agente_planta`) | 12 aprobadas: cortes de red, reintentos, orden (también en el cambio de horario), duplicados, reinicio, cola llena, lectura del `.env` y avisos sin conexión o sin lote |
 | Pruebas del frontend | 120 aprobadas, 49 % del código cubierto. Incluyen el contraste WCAG AA de los 66 pares de colores de la guía de estilos, el cliente de la API y pruebas de las pantallas de planta, histórico, expediente, usuarios, recetas y equipos con la API simulada |
 | Volumen: histórico con 100 mil inspecciones (`pytest -m rendimiento -s`) | p95 de 145 ms sobre PostgreSQL (la meta es 2 s) |
@@ -166,7 +165,7 @@ npm test
 | Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna en Python ni en las librerías que llegan al navegador. Pillow se actualizó a 13.0.0, Vitest a 4.1.12 y react-router a 7.18.6; quedan tres en herramientas de desarrollo que esperan su corrección (ver `docs/SEGURIDAD.md`). Dependabot revisa cada lunes |
 | Especificación OpenAPI (`manage.py spectacular --validate --fail-on-warn`) | Sin errores |
 
-La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el prototipo
+La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el sistema
 corriendo. Incluye la ruta que usa la planta para enviar los resultados.
 
 ## Mantención
@@ -193,34 +192,29 @@ texto aparece al pie del menú. Sin la variable no se muestra nada.
 
 ## Cómo trabajamos
 
-Usamos Crystal Clear. En el repositorio eso se traduce en:
+Usamos Crystal Clear, la metodología que elegimos al planificar el proyecto. En el
+repositorio eso se traduce en:
 
-- `main` siempre tiene que funcionar. Cada tarea se hace en una rama propia (por ejemplo
-  `feat/exportar-expediente-pdf` o `fix/filtro-turno`) y entra a `main` con un pull
-  request. Hasta ahora los fusionó quien los abrió; desde el 24 de noviembre
-  cada uno lo revisa otro integrante antes de fusionarlo.
-- Una tarea está terminada cuando las pruebas pasan, cumple los criterios de aceptación
-  de su historia de usuario y otro integrante revisó el pull request.
-- Los mensajes de commit van en español, en presente y con un solo tema, por ejemplo
-  `Agrega exportación del expediente`.
+- `main` siempre tiene que funcionar y está protegida: nada entra sin pull request y sin la
+  integración continua en verde.
+- Cada integrante desarrolla y prueba su parte en su propio equipo. Cuando tiene un avance,
+  se lo entrega al integrante a cargo del repositorio, que lo revisa, lo prueba y lo sube en
+  una rama propia con su pull request. Por eso casi todo el historial sale de una sola cuenta.
+- Una tarea está terminada cuando las pruebas pasan, cumple los criterios de aceptación de
+  su historia de usuario y fue revisada antes de integrarla.
+- Los mensajes de commit van en español, con el tipo de cambio y un solo tema, por ejemplo
+  `fix(agente): aviso de sin conexión al iniciar`.
 - Las ramas llevan un prefijo según el tipo de cambio: `feat/`, `fix/`, `perf/`,
   `refactor/`, `test/`, `docs/` o `ci/`.
 - Cada pull request pasa por GitHub Actions (`.github/workflows/ci.yml`): ruff, ESLint,
   TypeScript, las pruebas del backend sobre PostgreSQL, las del agente y del frontend, la
   especificación OpenAPI y pip-audit. Si algo falla, no se fusiona.
 
-Responsables por módulo:
-
-| Integrante | Módulos |
-|------------|---------|
-| Mauricio Contreras | `inspecciones`, `monitoreo`, `agente_planta`, instalación |
-| Daniel del Real | `cuentas`, `recetas`, `alarmas`, `calidad`, seguridad |
-| Matías Sáenz | `produccion`, `auditoria`, frontend, pruebas |
-
 ## Supuestos
 
 Estos valores no son datos de Aceros AZA. Los definimos nosotros para poder armar el
-prototipo y hay que confirmarlos con la empresa: turnos de 8 horas desde las 07:00, las
+sistema y hay que confirmarlos con la empresa: turnos de 8 horas desde las 07:00, las
 tolerancias de las recetas, cuánto tiempo se guardan las imágenes (90 días) y la
-identidad del operador (365 días). La mayoría se cambia en `backend/config/settings/base.py`;
+identidad del operador (365 días). La tolerancia de una receta va de un límite menor a uno
+mayor entre 0° y 360°, sin cruzar el 0°, igual que en el sistema actual de la cámara. La mayoría se cambia en `backend/config/settings/base.py`;
 los umbrales de las alarmas se cambian desde **Configuración > Alarmas**.

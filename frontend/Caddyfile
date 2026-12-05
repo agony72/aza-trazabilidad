@@ -1,4 +1,4 @@
-# Puerta de entrada única (vista física del modelo 4+1).
+# Puerta de entrada única del sistema.
 # - Certificado HTTPS automático para {$DOMINIO}.
 # - Frontend y API en el mismo origen: sin CORS y con cookies SameSite.
 # - Cabeceras de seguridad para toda respuesta.
