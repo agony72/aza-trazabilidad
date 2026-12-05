@@ -16,7 +16,7 @@ Pillow==13.0.0
 python-dotenv==1.2.4
 
 # Servidor de producción (solo se usa dentro de Docker; en Windows no hace falta)
-gunicorn==26.2.0
+gunicorn==27.0.1
 
 # Pruebas y revisión de código
 pytest==9.1.1
