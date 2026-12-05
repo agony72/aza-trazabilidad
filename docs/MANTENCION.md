@@ -27,11 +27,17 @@ Para que corra solo todos los días a las 02:00 en un servidor Windows:
 schtasks /create /sc daily /st 02:00 /tn "AZA respaldo" /tr "C:\aza\backend\.venv\Scripts\python.exe C:\aza\backend\manage.py respaldar_base --carpeta D:\respaldos\aza"
 ```
 
-Con Docker el respaldo todavía no está probado, igual que el resto del despliegue con
-contenedores.
+Con Docker no hace falta programarlo: el servicio `respaldo` de `docker-compose.yml` corre el
+mismo comando todos los días a las 02:00 y guarda las copias en el volumen `respaldos`. Igual
+que el resto del despliegue con contenedores, está pendiente de probar.
 
 Además de la copia en el servidor, la carpeta de respaldos se copia a un disco externo y a un
 segundo equipo de TI (tres copias, en dos medios y una fuera de la sala de servidores).
+
+Las imágenes de evidencia no van en `pg_dump`: viven en la carpeta `almacen_privado` (con
+Docker, en el volumen `evidencia`). Todos los domingos se copia esa carpeta al mismo disco
+externo; como la retención borra las imágenes de más de 90 días, la copia nunca crece sin
+límite.
 
 ## Prueba de restauración (una vez al mes)
 
@@ -63,7 +69,7 @@ Fechas de fin de soporte que hay que tener presentes:
 | Node.js (solo para compilar el frontend) | 22 | 30 de abril de 2027 |
 | Django | 5.2 LTS | abril de 2028 |
 | PostgreSQL | 16 | 9 de noviembre de 2028 |
-| Python | 3.13 (desarrollo e integración continua) y 3.12 (imagen Docker) | octubre de 2029 y octubre de 2028 |
+| Python | 3.13 (desarrollo, integración continua e imagen Docker) | octubre de 2029 |
 
 ## Incidencias
 

@@ -1,5 +1,5 @@
 # Imagen del backend (Django + Gunicorn), con instalación reproducible.
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,6 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DJANGO_SETTINGS_MODULE=config.settings.prod
 
 WORKDIR /app
+
+# pg_dump para el respaldo diario de la base (servicio "respaldo" de docker-compose).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
 
 # Usuario sin privilegios: el proceso nunca corre como root.
 RUN useradd --create-home --uid 10001 aza
@@ -19,7 +24,7 @@ COPY --chown=aza:aza . .
 
 # Archivos estáticos del admin y de la documentación de la API (servidos por Caddy).
 RUN DJANGO_SECRET_KEY=solo-para-construir DB_MOTOR=sqlite python manage.py collectstatic --noinput \
-    && mkdir -p /app/almacen_privado && chown -R aza:aza /app/staticfiles /app/almacen_privado
+    && mkdir -p /app/almacen_privado /respaldos && chown -R aza:aza /app/staticfiles /app/almacen_privado /respaldos
 
 USER aza
 EXPOSE 8000

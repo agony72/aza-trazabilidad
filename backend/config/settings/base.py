@@ -250,7 +250,7 @@ USE_TZ = True
 # Archivos estáticos y evidencia visual
 # La evidencia nunca se sirve como archivo público: se entrega a través de
 # una vista autenticada (desarrollo) o de un enlace firmado de corta duración
-# (almacenamiento S3/MinIO en producción).
+# (carpeta privada del servidor; un almacenamiento compatible con S3 es opcional).
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

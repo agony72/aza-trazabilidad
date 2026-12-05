@@ -29,8 +29,8 @@ El proyecto maneja tres tipos de datos:
 - Estructurados: las tablas de usuarios, recetas, lotes, batches, inspecciones, etc.
 - Semiestructurados: el `metricas.json` de cada batch, en una columna JSONB con índice.
   Hay ejemplos de consultas en `base_de_datos/postgresql/07_consultas_ejemplo.sql`.
-- No estructurados: las imágenes de la cámara, que se guardan fuera de la base (en MinIO
-  en el servidor) y la inspección solo guarda dónde están.
+- No estructurados: las imágenes de la cámara, que se guardan fuera de la base (en una
+  carpeta privada del servidor) y la inspección solo guarda dónde están.
 
 Descartamos MongoDB como base principal porque los datos son muy relacionados entre sí
 (lote, batch, inspección y versión de receta) y la integridad nos importa más que la
@@ -181,3 +181,20 @@ conexión abierta. En desarrollo usamos `CONN_MAX_AGE = 0`: cada solicitud abre 
 suya. La ingesta queda un poco más lenta, pero muy bajo su meta de 500 ms. En producción se
 mantiene en 60 s, porque Gunicorn trabaja con un número fijo de procesos y las conexiones
 no crecen sin límite.
+
+## 14. Imágenes en una carpeta del servidor, sin MinIO
+
+Las imágenes se guardaban en MinIO, un servidor de archivos compatible con Amazon S3. En
+octubre de 2025 MinIO dejó de publicar sus imágenes de Docker gratuitas y su edición
+comunitaria quedó solo con correcciones caso a caso, así que seguir usándolo significaba
+instalar una pieza sin actualizaciones de seguridad.
+
+Cambiamos el despliegue a una carpeta privada en un volumen del servidor:
+
+- El backend ya sabía guardar en disco: es lo mismo que se usa en desarrollo y lo cubren
+  las pruebas. Cada imagen se entrega solo a un usuario con sesión y permiso.
+- El respaldo de las imágenes pasa a ser copiar una carpeta, sin otra herramienta.
+- Si más adelante la empresa quiere guardar las imágenes en la nube, el almacenamiento
+  compatible con S3 sigue disponible con la variable `ALMACEN_EVIDENCIA=s3`, apuntando a un
+  servicio que se mantenga (por ejemplo Amazon S3).
+

@@ -1,9 +1,10 @@
 """
 Imagen de evidencia de cada inspección (dato no estructurado).
 
-La imagen se guarda fuera de la base (en disco o en MinIO) y la inspección solo guarda
-la ruta. Toda imagen se valida y se vuelve a guardar como PNG, así se descartan
-archivos que no son imágenes de verdad o que traen contenido escondido.
+La imagen se guarda fuera de la base, en una carpeta privada del servidor o, si se
+configura, en un almacenamiento compatible con S3; la inspección solo guarda la ruta.
+Toda imagen se valida y se vuelve a guardar como PNG, así se descartan archivos que no
+son imágenes de verdad o que traen contenido escondido.
 """
 
 import io
@@ -73,7 +74,7 @@ def abrir_evidencia(inspeccion: Inspeccion):
 
 
 def url_firmada(inspeccion: Inspeccion) -> str | None:
-    """En S3/MinIO devuelve un enlace firmado de 5 minutos; en disco local, None."""
+    """Con almacenamiento S3 devuelve un enlace firmado de 5 minutos; en disco local, None."""
     if settings.ALMACEN_EVIDENCIA != "s3":
         return None
     return almacen().url(inspeccion.uri_evidencia)
