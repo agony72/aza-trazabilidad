@@ -3,7 +3,7 @@
 -- Estructurado: tablas con columnas tipadas (lote, receta, inspección).
 -- Semiestructurado: columna JSONB `metricas` con el metricas.json completo de
 --                    la cámara, consultable por cualquiera de sus claves.
--- No estructurado: la imagen diagnóstica vive en MinIO/S3; la tabla guarda
+-- No estructurado: la imagen diagnóstica vive en el almacén de evidencia; la tabla guarda
 --                    solo su referencia (uri_evidencia).
 
 -- 1. Expediente de lote: todas sus inspecciones con la tolerancia que regía

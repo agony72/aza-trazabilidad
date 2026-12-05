@@ -106,7 +106,7 @@ CREATE TABLE inspeccion (
     total_frames            SMALLINT     NULL,
     frame_angulo            SMALLINT     NULL,
     metricas                JSONB        NOT NULL DEFAULT '{}'::jsonb, -- dato semiestructurado: metricas.json
-    uri_evidencia           VARCHAR(255) NULL,          -- referencia al objeto en MinIO/S3 (no estructurado)
+    uri_evidencia           VARCHAR(255) NULL,          -- ruta de la imagen en el almacén de evidencia (no estructurado)
     evidencia_eliminada_en  TIMESTAMPTZ  NULL,
     recibida_en             TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

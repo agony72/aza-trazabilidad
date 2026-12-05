@@ -3,7 +3,7 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from apps.core import respaldo
+from apps.core import programacion, respaldo
 
 
 class Command(BaseCommand):
@@ -12,8 +12,21 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--carpeta", required=True, help="Carpeta donde se guardan las copias.")
         parser.add_argument("--sin-rotar", action="store_true", help="Solo crea la copia, no borra ninguna.")
+        parser.add_argument(
+            "--cada-dia-a-las", metavar="HH:MM", help="Queda corriendo y respalda todos los días a esa hora."
+        )
 
     def handle(self, *args, **opciones):
+        if opciones["cada_dia_a_las"]:
+            try:
+                hora = programacion.leer_hora(opciones["cada_dia_a_las"])
+            except ValueError as error:
+                raise CommandError(str(error)) from error
+            programacion.repetir_cada_dia(hora, lambda: self.respaldar(opciones))
+            return
+        self.respaldar(opciones)
+
+    def respaldar(self, opciones):
         base = respaldo.configuracion_base()
         if "postgresql" not in base["ENGINE"]:
             raise CommandError("El respaldo con pg_dump solo funciona con PostgreSQL.")

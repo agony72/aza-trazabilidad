@@ -101,3 +101,9 @@ def test_el_comando_avisa_si_falta_pg_dump(tmp_path, monkeypatch):
     monkeypatch.setattr(respaldo, "buscar_pg_dump", sin_pg_dump)
     with pytest.raises(CommandError, match="No se encontró pg_dump"):
         call_command("respaldar_base", "--carpeta", str(tmp_path))
+
+
+def test_el_comando_rechaza_una_hora_mal_escrita(tmp_path, monkeypatch):
+    usar_base(monkeypatch, ENGINE="django.db.backends.postgresql", NAME="aza", USER="aza_app")
+    with pytest.raises(CommandError, match="formato HH:MM"):
+        call_command("respaldar_base", "--carpeta", str(tmp_path), "--cada-dia-a-las", "las dos")

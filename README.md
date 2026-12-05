@@ -178,8 +178,10 @@ fechas de fin de soporte de cada pieza y cómo reportar una incidencia está en 
 > Pendiente de probar: la configuración está escrita, pero todavía no se ha ejecutado.
 
 Para dejar el sistema en un servidor de la empresa está `docker-compose.yml`, que levanta
-todo junto: PostgreSQL, MinIO para las imágenes, el backend con Gunicorn, la tarea
-diaria de retención y Caddy, que se encarga del certificado HTTPS. Los pasos serían copiar
+todo junto: PostgreSQL, el backend con Gunicorn, el respaldo de la base todos los días a
+las 02:00, la retención todas las noches a las 03:00 y Caddy, que se encarga del certificado
+HTTPS. Las imágenes quedan en un volumen privado del servidor y solo las entrega el backend a
+quien tiene permiso. Los pasos serían copiar
 `.env.example` como `.env`, completar las claves y ejecutar
 `docker compose up -d --build`. Esta forma de instalar no carga datos de demostración.
 
