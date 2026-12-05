@@ -1,0 +1,39 @@
+# Dependabot revisa cada lunes si hay versiones nuevas de las librerías y abre un pull request
+# por grupo. Los cambios menores y de corrección van juntos; los mayores se revisan uno a uno.
+# Solo propone versiones con 14 días publicadas (las correcciones de seguridad no esperan).
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Santiago
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+    ignore:
+      # Django se mantiene en la versión LTS; el cambio de versión mayor se planifica aparte.
+      - dependency-name: django
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Santiago
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

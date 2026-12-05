@@ -1,0 +1,45 @@
+name: Incidencia
+description: Reportar un error del sistema en la planta o en las pantallas de análisis.
+title: "[Incidencia] "
+labels: [incidencia]
+body:
+  - type: dropdown
+    id: severidad
+    attributes:
+      label: Severidad
+      description: "Alta: no se puede registrar, se pierde un dato o hay un problema de seguridad. Media: algo no funciona, pero se puede seguir trabajando. Baja: detalle de presentación."
+      options:
+        - Alta
+        - Media
+        - Baja
+    validations:
+      required: true
+  - type: input
+    id: pantalla
+    attributes:
+      label: Pantalla o parte del sistema
+      placeholder: "Por ejemplo: planta, histórico, expediente del lote L-2026-0412"
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Qué se estaba haciendo, qué se esperaba y qué apareció. Copie el mensaje de error tal cual.
+    validations:
+      required: true
+  - type: input
+    id: cuando
+    attributes:
+      label: Fecha y hora aproximada
+      placeholder: "05-12-2026 14:30"
+    validations:
+      required: true
+  - type: dropdown
+    id: perfil
+    attributes:
+      label: Perfil con que se usaba
+      options:
+        - Operador
+        - Supervisor
+        - Administrador

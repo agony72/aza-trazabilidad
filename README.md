@@ -161,7 +161,7 @@ npm test
 | Carga con Locust: 10 usuarios durante 2 minutos | 0 errores; ingesta sobre 2 resultados por segundo con p95 bajo 200 ms |
 | Estrés con Locust: 80 usuarios durante 3 minutos | 0 errores a unas 35 solicitudes por segundo, después de quitar las conexiones persistentes en desarrollo |
 | Revisión de estilo y seguridad del código (`ruff check`, `ruff format --check`, `npm run lint`, `npm run typecheck`) | Sin observaciones |
-| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna en Python ni en las librerías que llegan al navegador. Pillow se actualizó a 13.0.0 y Vitest a 4.1.12; queda una moderada de minimatch en typescript-eslint, solo de desarrollo (ver `docs/SEGURIDAD.md`) |
+| Vulnerabilidades conocidas en las librerías (`pip-audit -r requirements.txt`, `npm audit`) | Ninguna en Python ni en las librerías que llegan al navegador. Pillow se actualizó a 13.0.0, Vitest a 4.1.12 y react-router a 7.18.6; quedan tres en herramientas de desarrollo que esperan su corrección (ver `docs/SEGURIDAD.md`). Dependabot revisa cada lunes |
 | Especificación OpenAPI (`manage.py spectacular --validate --fail-on-warn`) | Sin errores |
 
 La documentación de la API se ve en <http://127.0.0.1:8000/api/docs/> con el prototipo
