@@ -101,7 +101,7 @@ ruta y perfil por perfil.
 Al revisar el código del sistema actual de la cámara ([ver análisis](INGENIERIA_INVERSA.md))
 encontramos tres cosas que habíamos supuesto mal:
 
-- El ángulo se mide con el 0° arriba y en sentido horario. El dial del prototipo usa esa
+- El ángulo se mide con el 0° arriba y en sentido horario. El dial del sistema web usa esa
   misma convención.
 - El sistema marca como "óptimo" el rango de 0° a 90°. Las recetas de la demo parten de
   ahí, y no de los 170° a 190° que habíamos inventado al principio.

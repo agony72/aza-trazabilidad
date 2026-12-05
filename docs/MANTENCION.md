@@ -71,6 +71,14 @@ Fechas de fin de soporte que hay que tener presentes:
 | PostgreSQL | 16 | 9 de noviembre de 2028 |
 | Python | 3.13 (desarrollo, integración continua e imagen Docker) | octubre de 2029 |
 
+## Capacidad de ingesta
+
+El servidor acepta hasta 600 resultados por minuto desde cada equipo de captura (variable
+`THROTTLE_INGESTA`), es decir, 10 por segundo. Hoy la planta envía uno por batch. Si una línea
+nueva o un cambio de ritmo acerca el envío a ese límite, se sube la variable junto con los
+procesos de Gunicorn; si no, el servidor responde que espere y el agente reintenta, sin perder
+nada, pero con atraso.
+
 ## Incidencias
 
 Los errores se reportan con el formulario **Incidencia** de GitHub, que pide la severidad:
