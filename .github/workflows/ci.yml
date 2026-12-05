@@ -65,7 +65,7 @@ jobs:
         run: pytest ../agente_planta -o addopts="" --rootdir=../agente_planta -q
       - name: Librerías sin vulnerabilidades conocidas
         run: pip-audit -r requirements.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cobertura-backend
