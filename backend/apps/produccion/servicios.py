@@ -56,7 +56,7 @@ def lote_en_el_momento(momento) -> Lote | None:
     por ejemplo después de un corte de red, queda en el lote en que se midió.
     """
     return (
-        Lote.objects.select_related("receta")
+        Lote.objects.select_related("receta", "creado_por")
         .filter(fecha_inicio__lte=momento)
         .filter(Q(fecha_termino__isnull=True) | Q(fecha_termino__gte=momento))
         .order_by("-fecha_inicio", "-id")

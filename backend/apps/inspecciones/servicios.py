@@ -4,6 +4,7 @@ Registro de un resultado de inspección.
 Secuencia:
 1. Si la combinación gatillo + fecha ya existe, se devuelve el registro existente (reenvío).
 2. Se valida el lote informado o, si no viene, se toma el que estaba en curso a esa hora.
+   El operador es el que informa el agente o, si no lo informa, quien inició ese lote.
 3. Se obtiene la versión de receta vigente en el momento de la medición.
 4. Se determina el estado con la regla pura del dominio.
 5. Se guardan batch e inspección en una sola transacción, copiando los límites.
@@ -55,6 +56,18 @@ def operador_de(username: str | None):
     return get_user_model().objects.filter(username=username.strip().lower(), is_active=True).first()
 
 
+def operador_a_cargo(datos: dict, lote: Lote):
+    """
+    El operador que informa el agente, si lo informa. Si no, quien inició el lote en curso
+    desde la pantalla de planta, que es la persona que estaba en la línea en ese momento.
+    """
+    informado = operador_de(datos.get("operador"))
+    if informado is not None:
+        return informado
+    responsable = lote.creado_por
+    return responsable if responsable is not None and responsable.is_active else None
+
+
 def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> ResultadoIngesta:
     numero_gatillo = datos["numero_gatillo"]
     fecha_hora = datos["fecha_hora"]
@@ -66,7 +79,7 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
 
     codigo_lote = (datos.get("codigo_lote") or "").strip()
     if codigo_lote:
-        lote = Lote.objects.select_related("receta").filter(codigo__iexact=codigo_lote).first()
+        lote = Lote.objects.select_related("receta", "creado_por").filter(codigo__iexact=codigo_lote).first()
         if lote is None:
             raise ErrorNegocio(MSG_LOTE_NO_REGISTRADO, "lote_no_registrado")
     else:
@@ -102,7 +115,7 @@ def registrar_resultado(datos: dict, equipo: EquipoCaptura | None = None) -> Res
             inspeccion = Inspeccion.objects.create(
                 batch=batch,
                 version_receta=version,
-                operador=operador_de(datos.get("operador")),
+                operador=operador_a_cargo(datos, lote),
                 equipo=equipo,
                 fecha_hora=fecha_hora,
                 angulo_salida=datos["angulo_salida"],
